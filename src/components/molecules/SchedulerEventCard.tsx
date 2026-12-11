@@ -35,23 +35,14 @@ export function SchedulerEventCard({
             onClick={onClick && !isFrozen ? () => onClick(item.id) : undefined}
             padding="0"
             shadow="sm"
-            radius={'0'}
+            radius={'0.5rem'}
             style={{
                 flexShrink: 0,
+                borderRadius: isSelected ? '0.3rem' : '0.5rem',
                 opacity: isFrozen ? 0.5 : 1,
                 cursor: onClick && !isFrozen ? 'pointer' : 'default',
-                borderLeft: '3px solid var(--mantine-color-gray-5)',
-                borderRight: '3px solid var(--mantine-color-gray-5)',
-                borderTop: isStart
-                    ? '3px solid var(--mantine-color-gray-5)'
-                    : 'none',
-                borderBottom: isStart
-                    ? 'none'
-                    : '3px solid var(--mantine-color-gray-5)',
-                borderTopLeftRadius: `${isStart ? '0.5rem' : '0'}`,
-                borderTopRightRadius: `${isStart ? '0.5rem' : '0'}`,
-                borderBottomLeftRadius: `${isStart ? '0' : '0.5rem'}`,
-                borderBottomRightRadius: `${isStart ? '0' : '0.5rem'}`
+                backgroundColor: isStart ? '#c7efcbff' : '#e5b3b3ff',
+                filter: isSelected ? 'brightness(0.8)' : 'none'
             }}
             onMouseEnter={
                 onClick && !isFrozen
@@ -130,10 +121,6 @@ export function SchedulerEventCard({
                             <div
                                 style={{
                                     padding: '.2rem',
-                                    borderTopRightRadius: '0.5rem',
-                                    borderBottomLeftRadius: '0.5rem',
-                                    borderTopLeftRadius: '0.5rem',
-                                    borderBottomRightRadius: '0.5rem',
                                     backgroundColor:
                                         'rgba(255, 255, 255, 0.92)',
 

@@ -36,7 +36,8 @@ export function SchedulerAssignmentCard({
             style={{
                 flexShrink: 0,
                 cursor: onClick && !isFrozen ? 'pointer' : 'default',
-                opacity: isFrozen ? 0.5 : 1
+                opacity: isFrozen ? 0.5 : 1,
+                filter: isSelected ? 'brightness(0.8)' : 'none'
             }}
             onMouseEnter={
                 onClick && !isFrozen
