@@ -60,8 +60,12 @@ export function AssignmentScheduler({
               ? eventAndTaskToAssignmentForm(event, task)
               : ({} as AssignmentFormFields)
     );
+    const apartmentName =
+        event?.apartmentName || assignment?.event.apartment.name;
 
-    const [apartmentSearchKey, setApartmentSearchKey] = useState<string>('');
+    const [apartmentSearchKey, setApartmentSearchKey] = useState<string>(
+        apartmentName || ''
+    );
 
     useLayoutEffect(() => {
         setSelectedWorker(assignment?.worker);
@@ -149,9 +153,6 @@ export function AssignmentScheduler({
         startDateError ||
         endDateError ||
         stateError;
-
-    const apartmentName =
-        event?.apartmentName || assignment?.event.apartment.name;
 
     return (
         <>
