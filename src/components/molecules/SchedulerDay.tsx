@@ -17,7 +17,9 @@ export function SchedulerDay({
     selectedAssignmentIds,
     onAssignmentClick,
     onAssignmentEdit,
-    onAssignmentDelete
+    onAssignmentDelete,
+    relatedEventColors,
+    relatedAssignmentColors
 }: {
     date: string;
     items: SchedulerItem[];
@@ -32,6 +34,8 @@ export function SchedulerDay({
     onAssignmentClick?: (assignmentId: string) => void;
     onAssignmentEdit?: (assignmentId: string) => void;
     onAssignmentDelete?: (assignmentId: string) => void;
+    relatedEventColors?: Map<string, string>;
+    relatedAssignmentColors?: Map<string, string>;
 }) {
     return (
         <div
@@ -93,6 +97,9 @@ export function SchedulerDay({
                                 isSelected={selectedEventIds?.has(
                                     eventSchedulerDto.id
                                 )}
+                                relationColor={relatedEventColors?.get(
+                                    eventSchedulerDto.id
+                                )}
                                 onClick={
                                     onEventClick
                                         ? () =>
@@ -128,6 +135,9 @@ export function SchedulerDay({
                                         : undefined
                                 }
                                 isSelected={selectedAssignmentIds?.has(
+                                    assignment.id
+                                )}
+                                relationColor={relatedAssignmentColors?.get(
                                     assignment.id
                                 )}
                                 onEdit={

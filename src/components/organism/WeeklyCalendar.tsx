@@ -16,6 +16,17 @@ import { SetStateAction, useEffect, useMemo } from 'react';
 import { useError } from '../../hooks/useError';
 import { AssignmentFormFields } from '../../types/forms';
 
+const RELATION_COLORS = [
+    'var(--mantine-color-blue-6)',
+    'var(--mantine-color-violet-6)',
+    'var(--mantine-color-orange-6)',
+    'var(--mantine-color-cyan-6)',
+    'var(--mantine-color-grape-6)',
+    'var(--mantine-color-indigo-6)',
+    'var(--mantine-color-pink-6)',
+    'var(--mantine-color-yellow-7)'
+];
+
 interface WeeklyCalendarProps {
     startOfWeek: string;
     apartmentSearchKey: string;
@@ -98,6 +109,69 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
             ),
         [startOfWeek, schedulerInfo, assignmentBeingModified, alertsInfo]
     );
+
+    const { relatedEventColors, relatedAssignmentColors } = useMemo(() => {
+        const relatedEventColors = new Map<string, string>();
+        const relatedAssignmentColors = new Map<string, string>();
+        let colorIndex = 0;
+
+        const nextColor = () => {
+            const color = RELATION_COLORS[colorIndex % RELATION_COLORS.length];
+            colorIndex++;
+            return color;
+        };
+
+        const assignEventColor = (eventId?: string) => {
+            if (!eventId) return undefined;
+            if (!relatedEventColors.has(eventId)) {
+                relatedEventColors.set(eventId, nextColor());
+            }
+            return relatedEventColors.get(eventId);
+        };
+
+        if (selectedEventIds && selectedEventIds.size > 0) {
+            selectedEventIds.forEach((eventId) => assignEventColor(eventId));
+        }
+
+        if (
+            selectedAssignmentIds &&
+            selectedAssignmentIds.size > 0 &&
+            schedulerInfo?.assignments
+        ) {
+            const assignmentById = new Map(
+                schedulerInfo.assignments.map((a) => [a.id, a])
+            );
+            selectedAssignmentIds.forEach((assignmentId) => {
+                const assignment = assignmentById.get(assignmentId);
+                const eventId = assignment?.event?.id;
+                if (eventId) {
+                    assignEventColor(eventId);
+                } else {
+                    relatedAssignmentColors.set(assignmentId, nextColor());
+                }
+            });
+        }
+
+        // Map every assignment that belongs to a highlighted event to its event color.
+        schedulerInfo?.assignments.forEach((assignment) => {
+            const eventId = assignment.event?.id;
+            if (eventId && relatedEventColors.has(eventId)) {
+                relatedAssignmentColors.set(
+                    assignment.id,
+                    relatedEventColors.get(eventId)!
+                );
+            }
+        });
+
+        return {
+            relatedEventColors,
+            relatedAssignmentColors
+        };
+    }, [
+        selectedEventIds,
+        selectedAssignmentIds,
+        schedulerInfo?.assignments
+    ]);
 
     useEffect(() => {
         if (isError) {
@@ -191,6 +265,8 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
                         onAssignmentClick={onSelectAssignment}
                         onAssignmentEdit={onEditAssignment}
                         onAssignmentDelete={onDeleteAssignment}
+                        relatedEventColors={relatedEventColors}
+                        relatedAssignmentColors={relatedAssignmentColors}
                         onClick={() => onChangeDate(date.toISOString())}
                     />
                 );

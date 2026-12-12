@@ -147,7 +147,7 @@ export interface AssignmentDto extends BaseEntity {
     endDate: number;
     worker: Worker;
     state: AssignmentState;
-    eventId: string;
+    event?: Event;
     frozen: boolean;
 }
 

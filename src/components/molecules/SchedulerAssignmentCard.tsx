@@ -12,33 +12,47 @@ export function SchedulerAssignmentCard({
     onClick,
     onEdit,
     onDelete,
-    isSelected
+    isSelected,
+    relationColor
 }: {
     item: AssignmentDto;
     onClick?: () => void;
     onEdit?: () => void;
     onDelete?: () => void;
     isSelected?: boolean;
+    relationColor?: string;
 }) {
     const [showContextMenu, setShowContextMenu] = useState<boolean>(false);
 
     const isFrozen = item.frozen;
 
     return (
-        <Card
-            w={'100%'}
-            className={onClick && !isFrozen ? styles.selectableCard : undefined}
-            onClick={onClick && !isFrozen ? () => onClick() : undefined}
-            data-selected={isSelected ? 'true' : 'false'}
-            padding="0"
-            radius="md"
-            shadow="sm"
+        <div
             style={{
                 flexShrink: 0,
-                cursor: onClick && !isFrozen ? 'pointer' : 'default',
-                opacity: isFrozen ? 0.5 : 1,
-                filter: isSelected ? 'brightness(0.8)' : 'none'
+                width: '100%',
+                boxSizing: 'border-box',
+                borderRadius: 'calc(var(--mantine-radius-md) + 3px)',
+                border: relationColor
+                    ? `3px ${isSelected ? 'solid' : 'dashed'} ${relationColor}`
+                    : '3px solid transparent'
             }}
+        >
+            <Card
+                w={'100%'}
+                className={
+                    onClick && !isFrozen ? styles.selectableCard : undefined
+                }
+                onClick={onClick && !isFrozen ? () => onClick() : undefined}
+                data-selected={isSelected ? 'true' : 'false'}
+                padding="0"
+                radius="md"
+                shadow="sm"
+                style={{
+                    cursor: onClick && !isFrozen ? 'pointer' : 'default',
+                    opacity: isFrozen ? 0.5 : 1,
+                    filter: isSelected ? 'brightness(0.8)' : 'none'
+                }}
             onMouseEnter={
                 onClick && !isFrozen
                     ? () => setShowContextMenu(true)
@@ -182,6 +196,7 @@ export function SchedulerAssignmentCard({
                     </div>
                 </div>
             )}
-        </Card>
+            </Card>
+        </div>
     );
 }
