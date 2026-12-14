@@ -59,149 +59,151 @@ export function SchedulerEventCard({
                     backgroundColor: isStart ? '#c7efcbff' : '#e5b3b3ff',
                     filter: isSelected ? 'brightness(0.8)' : 'none'
                 }}
-            onMouseEnter={() => {
-                onClick && !isFrozen
-                    ? () => setShowContextMenu(true)
-                    : undefined;
-            }}
-            onMouseLeave={
-                onClick && !isFrozen
-                    ? () => setShowContextMenu(false)
-                    : undefined
-            }
-        >
-            <Card.Section
-                style={{
-                    position: 'relative',
-                    height: '36px',
-                    backgroundImage: `url(${item.apartmentImageUrl ?? '/apartment_placeholder.svg'})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center'
+                onMouseEnter={() => {
+                    onClick && !isFrozen
+                        ? () => setShowContextMenu(true)
+                        : undefined;
                 }}
+                onMouseLeave={
+                    onClick && !isFrozen
+                        ? () => setShowContextMenu(false)
+                        : undefined
+                }
             >
-                <div
+                <Card.Section
                     style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        padding: '0.5rem',
-                        display: 'flex',
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        backgroundColor: 'rgba(255, 255, 255, 0.8)'
+                        position: 'relative',
+                        height: '36px',
+                        backgroundImage: `url(${item.apartmentImageUrl ?? '/apartment_placeholder.svg'})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center'
                     }}
                 >
                     <div
                         style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            padding: '0.5rem',
                             display: 'flex',
-                            flex: 1,
-                            alignItems: 'center',
-                            gap: '0.5rem'
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            backgroundColor: 'rgba(255, 255, 255, 0.8)'
                         }}
                     >
-                        {item.alert ? (
-                            <AlertIcon alertType={item.alert} size={24} />
-                        ) : (
-                            <IconBed size={16} />
-                        )}
-                        <Title
-                            order={4}
-                            style={{
-                                display: '-webkit-box',
-                                WebkitBoxOrient: 'vertical',
-                                WebkitLineClamp: 1,
-                                overflow: 'hidden',
-                                fontSize: '0.875rem'
-                            }}
-                            fw={'lighter'}
-                            c="black"
-                        >
-                            {item.apartmentName}
-                        </Title>
-                    </div>
-                    {showContextMenu && !isFrozen && (
                         <div
                             style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
                                 display: 'flex',
-                                justifyContent: 'flex-end'
+                                flex: 1,
+                                alignItems: 'center',
+                                gap: '0.5rem'
                             }}
                         >
+                            {item.alert ? (
+                                <AlertIcon alertType={item.alert} size={16} />
+                            ) : (
+                                <IconBed size={16} />
+                            )}
+                            <Title
+                                order={4}
+                                style={{
+                                    display: '-webkit-box',
+                                    WebkitBoxOrient: 'vertical',
+                                    WebkitLineClamp: 1,
+                                    overflow: 'hidden',
+                                    fontSize: '0.875rem'
+                                }}
+                                fw={'lighter'}
+                                c="black"
+                            >
+                                {item.apartmentName}
+                            </Title>
+                        </div>
+                        {showContextMenu && !isFrozen && (
                             <div
                                 style={{
-                                    padding: '.2rem',
-                                    backgroundColor:
-                                        'rgba(255, 255, 255, 0.92)',
-
-                                    height: '2rem',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
                                     display: 'flex',
-                                    gap: '0.5rem'
+                                    justifyContent: 'flex-end'
                                 }}
                             >
-                                <ActionIcon
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onEdit?.();
-                                    }}
-                                    variant="subtle"
-                                >
-                                    <IconEdit size={16} />
-                                </ActionIcon>
-                                <ActionIcon
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onDelete?.();
-                                    }}
-                                    color="error"
-                                    variant="subtle"
-                                >
-                                    <IconTrash size={16} />
-                                </ActionIcon>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </Card.Section>
+                                <div
+                                    style={{
+                                        padding: '.2rem',
+                                        backgroundColor:
+                                            'rgba(255, 255, 255, 0.92)',
 
-            <Card.Section
-                p="0.5rem"
-                style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between'
-                }}
-            >
-                <div>
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                        }}
-                    >
-                        <Text size="sm" fw={'bold'}>
-                            {dayjs
-                                .unix(isStart ? item.startDate : item.endDate)
-                                .format(conf.timeFormat)}
-                        </Text>
-                        <StateIndicator state={item.state} size="md" />
-                        {item.overdue && (
-                            <Text size="xs" c="red" fw="bold">
-                                Overdue
-                            </Text>
+                                        height: '2rem',
+                                        display: 'flex',
+                                        gap: '0.5rem'
+                                    }}
+                                >
+                                    <ActionIcon
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onEdit?.();
+                                        }}
+                                        variant="subtle"
+                                    >
+                                        <IconEdit size={16} />
+                                    </ActionIcon>
+                                    <ActionIcon
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onDelete?.();
+                                        }}
+                                        color="error"
+                                        variant="subtle"
+                                    >
+                                        <IconTrash size={16} />
+                                    </ActionIcon>
+                                </div>
+                            </div>
                         )}
                     </div>
-                    <Text size="sm" fw={'normal'}>
-                        {item.name}
-                    </Text>
-                </div>
-            </Card.Section>
+                </Card.Section>
+
+                <Card.Section
+                    p="0.5rem"
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between'
+                    }}
+                >
+                    <div>
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center'
+                            }}
+                        >
+                            <Text size="sm" fw={'bold'}>
+                                {dayjs
+                                    .unix(
+                                        isStart ? item.startDate : item.endDate
+                                    )
+                                    .format(conf.timeFormat)}
+                            </Text>
+                            <StateIndicator state={item.state} size="md" />
+                            {item.overdue && (
+                                <Text size="xs" c="red" fw="bold">
+                                    Overdue
+                                </Text>
+                            )}
+                        </div>
+                        <Text size="sm" fw={'normal'}>
+                            {item.name}
+                        </Text>
+                    </div>
+                </Card.Section>
             </Card>
         </div>
     );
