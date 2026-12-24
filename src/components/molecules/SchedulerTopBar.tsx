@@ -5,7 +5,7 @@ import {
     IconChevronDown,
     IconSearch
 } from '@tabler/icons-react';
-import { AlertsIndicator } from '../atoms/AlertsIndicator';
+import { JobsIndicator } from '../atoms/JobsIndicator';
 import { SchedulerActions } from './SchedulerActions';
 import { SchedulerDatePicker } from './SchedulerDatePicker';
 import { GenerateInstructionsModal } from '../modals/GenerateInstructionsModal';
@@ -94,7 +94,7 @@ export function SchedulerTopBar({
                         date={startOfWeek}
                         setDate={setStartOfWeek}
                     />
-                    <AlertsIndicator onClick={() => setOpenedDrawer(true)} />
+                    <JobsIndicator onClick={() => setOpenedDrawer(true)} />
                 </div>
                 <div
                     style={{

@@ -5,7 +5,6 @@ import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { useState } from 'react';
 import { IconBed, IconEdit, IconTrash } from '@tabler/icons-react';
-import { AlertIcon } from '../atoms/AlertIcon';
 import { StateIndicator } from '../atoms/StateIndicator';
 
 export function SchedulerEventCard({
@@ -101,11 +100,7 @@ export function SchedulerEventCard({
                                 gap: '0.5rem'
                             }}
                         >
-                            {item.alert ? (
-                                <AlertIcon alertType={item.alert} size={16} />
-                            ) : (
-                                <IconBed size={16} />
-                            )}
+                            <IconBed size={16} />
                             <Title
                                 order={4}
                                 style={{

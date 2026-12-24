@@ -1,49 +1,46 @@
 import { Accordion, Text, Title } from '@mantine/core';
+import { IconChecklist, IconClockEdit } from '@tabler/icons-react';
 import {
     Event,
     EventSchedulerDto,
     eventSchedulerDtoToEventForAssignment,
     Task
 } from '../../types/entities';
-import { ALERT, Alert } from '../../types/enums';
 import { conf } from '../../../conf';
 import dayjs from 'dayjs';
-import { AlertIcon } from '../atoms/AlertIcon';
 import { useAssignmentSchedulerWithContext } from '../../hooks/useAssignmentSchedulerWithContext';
-import { AlertAssignmentCard } from './AlertAssignmentCard';
-import { AlertTaskCard } from './AlertTaskCard';
+import { JobAssignmentCard } from './JobAssignmentCard';
+import { JobTaskCard } from './JobTaskCard';
 
-const alertMessage = {
-    [ALERT.DAYS_LEFT_2_NOT_COMPLETED]: 'Tasks to complete',
-    [ALERT.DAYS_LEFT_2_UNASSIGNED]: 'Tasks to assign',
-    [ALERT.DAYS_LEFT_5_UNASSIGNED]: 'Tasks to assign'
-};
+export type JobMode = 'unassigned' | 'uncompleted';
 
-export function AlertEvent({
-    alertType,
+export function JobEvent({
+    mode,
     event,
-    prevEvent
+    nextEvent
 }: {
-    alertType: Alert;
-    event: Event;
-    prevEvent: EventSchedulerDto;
+    mode: JobMode;
+    event: EventSchedulerDto;
+    nextEvent?: Event;
 }) {
     const { onCreateAssignment } = useAssignmentSchedulerWithContext();
 
     const onCreateNewAssignment = (
-        event: EventSchedulerDto,
-        alertedEvent: Event,
+        targetEvent: EventSchedulerDto,
+        upcomingEvent: Event | undefined,
         task: Task
     ) => {
         const eventForAssignment = eventSchedulerDtoToEventForAssignment(
-            event,
-            alertedEvent
+            targetEvent,
+            upcomingEvent
         );
         if (!eventForAssignment) {
             return;
         }
         onCreateAssignment(eventForAssignment, task);
     };
+
+    const isUncompleted = mode === 'uncompleted';
 
     return (
         <Accordion.Item
@@ -58,7 +55,7 @@ export function AlertEvent({
                         height: '50px',
                         borderTopLeftRadius: '0.5rem',
                         borderTopRightRadius: '0.5rem',
-                        backgroundImage: `url(${event.apartment.imageUrl ?? 'apartment_placeholder.svg'})`,
+                        backgroundImage: `url(${event.apartmentImageUrl ?? '/apartment_placeholder.svg'})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center'
                     }}
@@ -97,7 +94,7 @@ export function AlertEvent({
                                 }}
                                 c="black"
                             >
-                                {event.apartment.name ?? ''}
+                                {event.apartmentName ?? ''}
                             </Title>
                             <div
                                 style={{
@@ -108,7 +105,7 @@ export function AlertEvent({
                             >
                                 <Text fw={'bold'} size="0.8rem">
                                     {dayjs
-                                        .unix(event.startDate)
+                                        .unix(event.endDate)
                                         .format(conf.dateTimeFormat)}
                                 </Text>
                                 <Accordion.Chevron />
@@ -133,9 +130,23 @@ export function AlertEvent({
                             alignItems: 'center'
                         }}
                     >
-                        <AlertIcon alertType={alertType} size={24} />
+                        {isUncompleted ? (
+                            <IconChecklist
+                                size={22}
+                                color="var(--mantine-color-error-5)"
+                                style={{ flexShrink: 0 }}
+                            />
+                        ) : (
+                            <IconClockEdit
+                                size={22}
+                                color="var(--mantine-color-orange-6)"
+                                style={{ flexShrink: 0 }}
+                            />
+                        )}
                         <Text size="0.875rem" fw={'bold'} c={'dimmed'}>
-                            {alertMessage[alertType]}
+                            {isUncompleted
+                                ? 'Tasks to complete'
+                                : 'Tasks to assign'}
                         </Text>
                     </div>
                     <Text size="0.9rem" lineClamp={1}>
@@ -153,19 +164,19 @@ export function AlertEvent({
                     }
                 }}
             >
-                {alertType === ALERT.DAYS_LEFT_2_NOT_COMPLETED
-                    ? prevEvent.uncompletedAssignments.map((assignment) => (
-                          <AlertAssignmentCard
+                {isUncompleted
+                    ? event.uncompletedAssignments.map((assignment) => (
+                          <JobAssignmentCard
                               key={assignment.id}
                               assignment={assignment}
                           />
                       ))
-                    : prevEvent.mandatoryUnassignedTasks.map((task) => (
-                          <AlertTaskCard
+                    : event.mandatoryUnassignedTasks.map((task) => (
+                          <JobTaskCard
                               key={task.id}
                               task={task}
                               onCreateAssignment={(task: Task) =>
-                                  onCreateNewAssignment(prevEvent, event, task)
+                                  onCreateNewAssignment(event, nextEvent, task)
                               }
                           />
                       ))}

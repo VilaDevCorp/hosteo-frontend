@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { Address, AlertItem, AssignmentDto, AssignmentInfoForScheduler, EventForAssignment, EventSchedulerDto, SchedulerItem } from '../types/entities';
+import { Address, AssignmentDto, AssignmentInfoForScheduler, EventForAssignment, EventSchedulerDto, SchedulerItem } from '../types/entities';
 import { ApiError, ApiResponse } from '../types/types';
 import { conf } from '../../conf';
 
@@ -69,11 +69,10 @@ export function getFirstAssignableDate({
         : firstDate;
 }
 
-export const groupItemsByDateAndAddAlerts = (
+export const groupItemsByDate = (
     startOfWeek: string,
     events?: EventSchedulerDto[],
     assignments?: AssignmentDto[],
-    alerts?: AlertItem[],
     assignmentBeingModified?: AssignmentInfoForScheduler,
 ) => {
     const map = new Map<string, SchedulerItem[]>();
@@ -85,9 +84,6 @@ export const groupItemsByDateAndAddAlerts = (
     });
 
     events && events.forEach((event) => {
-        event.alert = alerts?.find(
-            (alert) => alert.event.id === event.id
-        )?.alertType;
         const startDate = dayjs
             .unix(event.startDate)
             .format(conf.dateUrlFormat);

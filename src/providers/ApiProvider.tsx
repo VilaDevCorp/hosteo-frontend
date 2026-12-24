@@ -1,6 +1,6 @@
 import { createContext, ReactNode } from 'react';
 import {
-    AlertsInfo,
+    JobsInfo,
     AssignmentOperationError,
     BalanceDto,
     BulkOperationResponse,
@@ -49,7 +49,7 @@ export interface ApiContext {
         startDate: string,
         endDate: string
     ) => Promise<WorkerAssignmentDto[]>;
-    getAlertsInfo: () => Promise<AlertsInfo>;
+    getJobsInfo: () => Promise<JobsInfo>;
     getBalances: () => Promise<BalanceDto[]>;
     hide: (entity: string, id: string) => Promise<void>;
     unhide: (entity: string, id: string) => Promise<void>;
@@ -235,8 +235,8 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
         return resObject.data;
     };
 
-    const getAlertsInfo = async (): Promise<AlertsInfo> => {
-        const url = `${apiUrl}alerts`;
+    const getJobsInfo = async (): Promise<JobsInfo> => {
+        const url = `${apiUrl}jobs`;
         const options: RequestInit = {
             method: 'GET',
             headers: new Headers({
@@ -244,7 +244,7 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
             })
         };
         const res = await fetchWithAuth(url, options);
-        const resObject: ApiResponse<AlertsInfo> = await res.json();
+        const resObject: ApiResponse<JobsInfo> = await res.json();
         checkResponseException(res, resObject);
         return resObject.data;
     };
@@ -414,7 +414,7 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
         assignmentBulkDelete,
         searchSchedulerData,
         getWorkerAssignments,
-        getAlertsInfo,
+        getJobsInfo,
         getBalances,
         hide,
         unhide,

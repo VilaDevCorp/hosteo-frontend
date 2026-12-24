@@ -1,45 +1,15 @@
-import { AssignmentDto } from '../../types/entities';
+import { Task } from '../../types/entities';
 import { Button, Card, Text, Title } from '@mantine/core';
-import dayjs from 'dayjs';
-import { conf } from '../../../conf';
-import { IconCheckbox } from '@tabler/icons-react';
-import { useQueryClient, useMutation } from '@tanstack/react-query';
-import { useApi } from '../../hooks/useApi';
-import { useError } from '../../hooks/useError';
-import { ASSIGNMENT_STATE } from '../../types/enums';
+import { IconClockEdit } from '@tabler/icons-react';
+import { formatAmount } from '../../utils/moneyUtils';
 
-export function AlertAssignmentCard({
-    assignment
+export function JobTaskCard({
+    task,
+    onCreateAssignment
 }: {
-    assignment: AssignmentDto;
+    task: Task;
+    onCreateAssignment: (task: Task) => void;
 }) {
-    const { handleError } = useError();
-
-    const { assignmentBulkStateUpdate } = useApi();
-
-    const onAssignmentComplete = async (assignmentId: string) => {
-        const { errors } = await assignmentBulkStateUpdate(
-            [assignmentId],
-            ASSIGNMENT_STATE.FINISHED
-        );
-        if (errors.length > 0) {
-            handleError(errors);
-        }
-    };
-
-    const queryClient = useQueryClient();
-
-    const { mutate: mutateAssignmentComplete } = useMutation({
-        mutationFn: onAssignmentComplete,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['schedulerInfo'] });
-            queryClient.invalidateQueries({ queryKey: ['events'] });
-            queryClient.invalidateQueries({ queryKey: ['event'] });
-            queryClient.invalidateQueries({ queryKey: ['apartments'] });
-            queryClient.invalidateQueries({ queryKey: ['apartment'] });
-        }
-    });
-
     return (
         <Card
             w={'100%'}
@@ -71,14 +41,21 @@ export function AlertAssignmentCard({
                     fw={'bold'}
                     c="black"
                 >
-                    {assignment.task.name}
+                    {task.name}
                 </Title>
-                <Text size="0.8rem" fw={'bold'}>
-                    {dayjs.unix(assignment.startDate).format(conf.dateFormat)}{' '}
-                    {dayjs.unix(assignment.startDate).format(conf.timeFormat)}
-                    {' - '}
-                    {dayjs.unix(assignment.endDate).format(conf.timeFormat)}
-                </Text>
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '1rem'
+                    }}
+                >
+                    <Text size="md">{formatAmount(task.cost)}</Text>
+
+                    <Text size="0.8rem" c={'dimmed'}>
+                        {task.duration} min
+                    </Text>
+                </div>
             </Card.Section>
             <Card.Section
                 p="0.75rem"
@@ -106,16 +83,17 @@ export function AlertAssignmentCard({
                     }}
                 >
                     <Text size="0.875rem" lineClamp={1} c={'dimmed'}>
-                        {assignment.worker.name}
+                        {task.category[0].toUpperCase() +
+                            task.category.slice(1).toLowerCase()}
                     </Text>
                     <Button
-                        leftSection={<IconCheckbox size={16} />}
+                        leftSection={<IconClockEdit size={16} />}
                         variant="subtle"
                         color="success"
                         size="xs"
-                        onClick={() => mutateAssignmentComplete(assignment.id)}
+                        onClick={() => onCreateAssignment(task)}
                     >
-                        Complete
+                        Assign
                     </Button>
                 </div>
             </Card.Section>

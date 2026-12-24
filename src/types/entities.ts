@@ -1,5 +1,4 @@
 import {
-    Alert,
     ApartmentState,
     AssignmentState,
     EventSource,
@@ -177,7 +176,6 @@ export interface EventSchedulerDto {
     mandatoryUnassignedTasks: Task[];
     nCompletedAssignments: number;
     uncompletedAssignments: AssignmentDto[];
-    alert?: Alert;
     overdue: boolean;
     frozen: boolean;
 }
@@ -221,16 +219,14 @@ export interface SchedulerInfo {
     assignments: AssignmentDto[];
 }
 
-export interface AlertsInfo {
-    alerts: AlertItem[];
-    nRedAlerts: number;
-    nYellowAlerts: number;
+export interface JobsInfo {
+    unassignedJobs: Job[];
+    uncompletedJobs: Job[];
 }
 
-export interface AlertItem {
-    alertType: Alert;
-    event: Event;
-    prevEvent: EventSchedulerDto;
+export interface Job {
+    event: EventSchedulerDto;
+    nextEvent?: Event;
 }
 
 export interface FailedImportedEvent extends BaseEntity {

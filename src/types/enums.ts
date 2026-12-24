@@ -98,15 +98,6 @@ export type ApartmentState =
     (typeof APARTMENT_STATE)[keyof typeof APARTMENT_STATE];
 
 
-export const ALERT = {
-    DAYS_LEFT_2_UNASSIGNED: 'DAYS_LEFT_2_UNASSIGNED',
-    DAYS_LEFT_5_UNASSIGNED: 'DAYS_LEFT_5_UNASSIGNED',
-    DAYS_LEFT_2_NOT_COMPLETED: 'DAYS_LEFT_2_NOT_COMPLETED'
-} as const;
-
-export type Alert = (typeof ALERT)[keyof typeof ALERT];
-
-
 export const CONFLICT_TYPE = {
     ASSIGNMENT_CONFLICT: 'ASSIGNMENT_CONFLICT',
     BOOKING_CONFLICT: 'BOOKING_CONFLICT',

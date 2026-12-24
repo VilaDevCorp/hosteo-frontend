@@ -56,7 +56,6 @@ export const useAssignmentScheduler = (): IUseAssignmentScheduler => {
             onClose={onClose}
             title={
                 <EventAndTaskInfo
-                    eventId={event?.id!}
                     task={assignment?.task || task}
                     apartmentName={
                         assignment?.event?.apartment?.name ||

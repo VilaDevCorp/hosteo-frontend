@@ -1,9 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import { Event } from '../../types/entities';
+import { Event, JobsInfo } from '../../types/entities';
 import { getStartOfWeek } from '../../utils/utilFunctions';
-import { AlertsDrawer } from './AlertsDrawer';
+import { JobsDrawer } from './JobsDrawer';
 import { EventForm } from '../modals/EventForm';
 import { useEntityModal } from '../../hooks/useEntityModal';
 import { EventFormSkeleton } from '../skeletons/EventFormSkeleton';
@@ -13,9 +13,19 @@ import { useConfirmModalWithContext } from '../../hooks/useConfirmModalWithConte
 import { WeeklyCalendar } from './WeeklyCalendar';
 import { useAssignmentSchedulerWithContext } from '../../hooks/useAssignmentSchedulerWithContext';
 import { useError } from '../../hooks/useError';
+import { useApi } from '../../hooks/useApi';
 import { SchedulerTopBar } from '../molecules/SchedulerTopBar';
 
 export function Scheduler() {
+    const { getJobsInfo } = useApi();
+
+    useQuery<JobsInfo>({
+        queryKey: ['schedulerInfo', 'jobs'],
+        queryFn: async () => {
+            return await getJobsInfo();
+        }
+    });
+
     const [startOfWeek, setStartOfWeek] = useState<string>(
         getStartOfWeek(new Date().toISOString())
     );
@@ -174,7 +184,7 @@ export function Scheduler() {
                 onDeleteAssignment={onDeleteAssignment}
                 apartmentSearchKey={debouncedNameSearch}
             />
-            <AlertsDrawer
+            <JobsDrawer
                 opened={openedDrawer}
                 onClose={() => setOpenedDrawer(false)}
             />

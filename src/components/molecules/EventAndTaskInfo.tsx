@@ -1,27 +1,14 @@
 import { Text, Title } from '@mantine/core';
 import { TaskCategoryBadge } from '../atoms/TaskCategoryBadge';
-import { AlertsInfo, Task } from '../../types/entities';
-import { useQuery } from '@tanstack/react-query';
-import { AlertIcon } from '../atoms/AlertIcon';
+import { Task } from '../../types/entities';
 
 export function EventAndTaskInfo({
-    eventId,
     task,
     apartmentName
 }: {
-    eventId: string;
     task?: Task;
     apartmentName?: string;
 }) {
-    const { data: alertsInfo } = useQuery<AlertsInfo>({
-        queryKey: ['schedulerInfo', 'alerts'],
-        enabled: false
-    });
-
-    const alert = alertsInfo?.alerts?.find(
-        (alert) => alert.event.id === eventId
-    )?.alertType;
-
     return (
         <div
             style={{
@@ -38,14 +25,6 @@ export function EventAndTaskInfo({
                     height: '100%'
                 }}
             >
-                {alert && (
-                    <AlertIcon
-                        alertType={alert}
-                        size={16}
-                        style={{ marginRight: '0.5rem' }}
-                    />
-                )}
-
                 <Title order={4} lineClamp={1}>
                     {`${task?.name} (${apartmentName ?? ''})`}
                 </Title>

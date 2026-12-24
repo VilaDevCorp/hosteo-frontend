@@ -2,14 +2,13 @@ import dayjs from 'dayjs';
 import { SchedulerDay } from '../molecules/SchedulerDay';
 import { conf } from '../../../conf';
 import {
-    AlertsInfo,
     AssignmentInfoForScheduler,
     SchedulerInfo
 } from '../../types/entities';
 import { useQuery } from '@tanstack/react-query';
 import {
     getAssignmentDateBounds,
-    groupItemsByDateAndAddAlerts
+    groupItemsByDate
 } from '../../utils/utilFunctions';
 import { useApi } from '../../hooks/useApi';
 import { SetStateAction, useEffect, useMemo } from 'react';
@@ -58,16 +57,9 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
         setFormFields
     } = props;
 
-    const { searchSchedulerData, getAlertsInfo } = useApi();
+    const { searchSchedulerData } = useApi();
 
     const { handleError } = useError();
-
-    const { data: alertsInfo } = useQuery<AlertsInfo>({
-        queryKey: ['schedulerInfo', 'alerts'],
-        queryFn: async () => {
-            return await getAlertsInfo();
-        }
-    });
 
     const {
         data: schedulerInfo,
@@ -100,14 +92,13 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
 
     const schedulerItemsByDate = useMemo(
         () =>
-            groupItemsByDateAndAddAlerts(
+            groupItemsByDate(
                 startOfWeek,
                 schedulerInfo?.events,
                 schedulerInfo?.assignments,
-                alertsInfo?.alerts,
                 assignmentBeingModified
             ),
-        [startOfWeek, schedulerInfo, assignmentBeingModified, alertsInfo]
+        [startOfWeek, schedulerInfo, assignmentBeingModified]
     );
 
     const { relatedEventColors, relatedAssignmentColors } = useMemo(() => {

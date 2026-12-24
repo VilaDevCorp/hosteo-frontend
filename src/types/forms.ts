@@ -1,4 +1,12 @@
-import { Address, Apartment, Event, Task, Template, EventSchedulerDto, AssignmentWithNextEventDto, EventForAssignment } from './entities';
+import {
+    Address,
+    Apartment,
+    Event,
+    Task,
+    Template,
+    AssignmentWithNextEventDto,
+    EventForAssignment
+} from './entities';
 import {
     ASSIGNMENT_STATE,
     CATEGORY_ENUM,
@@ -13,7 +21,7 @@ import {
     EventState,
     EventType,
     Language,
-    TaskType,
+    TaskType
 } from './enums';
 import { Worker } from './entities';
 import dayjs from 'dayjs';
@@ -30,7 +38,9 @@ export interface RegisterUserForm {
     password: string;
 }
 
-export const apartmentToForm = (apartment: Apartment | undefined): ApartmentFormFields => {
+export const apartmentToForm = (
+    apartment: Apartment | undefined
+): ApartmentFormFields => {
     if (!apartment) {
         return {
             name: '',
@@ -39,8 +49,8 @@ export const apartmentToForm = (apartment: Apartment | undefined): ApartmentForm
             street: '',
             city: '',
             zipCode: '',
-            country: '',
-        }
+            country: ''
+        };
     }
     return {
         id: apartment?.id,
@@ -50,26 +60,36 @@ export const apartmentToForm = (apartment: Apartment | undefined): ApartmentForm
         street: apartment?.address?.street,
         city: apartment.address?.city,
         zipCode: apartment.address?.zipCode,
-        country: apartment.address?.country,
-    }
-}
+        country: apartment.address?.country
+    };
+};
 
-export const formFieldsToCreateApartmentForm = (formFields: ApartmentFormFields): ApartmentCreateForm => {
+export const formFieldsToCreateApartmentForm = (
+    formFields: ApartmentFormFields
+): ApartmentCreateForm => {
     return {
         name: formFields.name,
         airbnbId: formFields.airbnbId || undefined,
         bookingId: formFields.bookingId || undefined,
-        address: formFields.street || formFields.city || formFields.zipCode || formFields.country ? {
-            street: formFields.street,
-            city: formFields.city,
-            zipCode: formFields.zipCode,
-            country: formFields.country
-        } : undefined,
+        address:
+            formFields.street ||
+            formFields.city ||
+            formFields.zipCode ||
+            formFields.country
+                ? {
+                      street: formFields.street,
+                      city: formFields.city,
+                      zipCode: formFields.zipCode,
+                      country: formFields.country
+                  }
+                : undefined,
         visible: true
-    }
-}
+    };
+};
 
-export const formFieldsToUpdateApartmentForm = (formFields: ApartmentFormFields): ApartmentUpdateForm => {
+export const formFieldsToUpdateApartmentForm = (
+    formFields: ApartmentFormFields
+): ApartmentUpdateForm => {
     if (!formFields.id) {
         throw new Error('Id is required');
     }
@@ -78,15 +98,21 @@ export const formFieldsToUpdateApartmentForm = (formFields: ApartmentFormFields)
         name: formFields.name,
         airbnbId: formFields.airbnbId || undefined,
         bookingId: formFields.bookingId || undefined,
-        address: formFields.street || formFields.city || formFields.zipCode || formFields.country ? {
-            street: formFields.street,
-            city: formFields.city,
-            zipCode: formFields.zipCode,
-            country: formFields.country
-        } : undefined,
+        address:
+            formFields.street ||
+            formFields.city ||
+            formFields.zipCode ||
+            formFields.country
+                ? {
+                      street: formFields.street,
+                      city: formFields.city,
+                      zipCode: formFields.zipCode,
+                      country: formFields.country
+                  }
+                : undefined,
         visible: true
-    }
-}
+    };
+};
 
 export interface ApartmentFormFields {
     id?: string;
@@ -115,7 +141,6 @@ export interface ApartmentUpdateForm {
     address?: Address;
     visible: boolean;
 }
-
 
 export interface EventCreateForm {
     apartmentId: string;
@@ -148,8 +173,6 @@ export interface EventFormFields {
     type: EventType;
 }
 
-
-
 export const eventToForm = (event: Event | undefined): EventFormFields => {
     if (!event) {
         return {
@@ -158,7 +181,7 @@ export const eventToForm = (event: Event | undefined): EventFormFields => {
             endDate: '',
             state: EVENT_STATE.PENDING,
             source: EVENT_SOURCE.NONE,
-            type: EVENT_TYPE.BOOKING,
+            type: EVENT_TYPE.BOOKING
         };
     }
     return {
@@ -173,7 +196,9 @@ export const eventToForm = (event: Event | undefined): EventFormFields => {
     };
 };
 
-export const formFieldsToCreateEventForm = (formFields: EventFormFields): EventCreateForm => {
+export const formFieldsToCreateEventForm = (
+    formFields: EventFormFields
+): EventCreateForm => {
     if (!formFields.apartmentId) {
         throw new Error('ApartmentId is required');
     }
@@ -184,11 +209,13 @@ export const formFieldsToCreateEventForm = (formFields: EventFormFields): EventC
         name: formFields.name,
         state: formFields.state,
         source: formFields.source,
-        type: formFields.type,
+        type: formFields.type
     };
 };
 
-export const formFieldsToUpdateEventForm = (formFields: EventFormFields): EventUpdateForm => {
+export const formFieldsToUpdateEventForm = (
+    formFields: EventFormFields
+): EventUpdateForm => {
     if (!formFields.id) {
         throw new Error('Id is required');
     }
@@ -199,7 +226,7 @@ export const formFieldsToUpdateEventForm = (formFields: EventFormFields): EventU
         source: formFields.source,
         type: formFields.type,
         startDate: dayjs(formFields.startDate, conf.dateInputFormat).unix(),
-        endDate: dayjs(formFields.endDate, conf.dateInputFormat).unix(),
+        endDate: dayjs(formFields.endDate, conf.dateInputFormat).unix()
     };
 };
 
@@ -241,7 +268,10 @@ export interface TaskFormFields {
     cost: number;
 }
 
-export const taskToForm = (task: Task | undefined, apartmentId?: string): TaskFormFields => {
+export const taskToForm = (
+    task: Task | undefined,
+    apartmentId?: string
+): TaskFormFields => {
     if (!task) {
         if (!apartmentId) {
             throw new Error('ApartmentId is required');
@@ -265,9 +295,11 @@ export const taskToForm = (task: Task | undefined, apartmentId?: string): TaskFo
         steps: task.steps,
         cost: task.cost
     };
-}
+};
 
-export const formFieldsToCreateTaskForm = (formFields: TaskFormFields): TaskCreateForm => {
+export const formFieldsToCreateTaskForm = (
+    formFields: TaskFormFields
+): TaskCreateForm => {
     if (!formFields.apartmentId) {
         throw new Error('ApartmentId is required');
     }
@@ -280,9 +312,11 @@ export const formFieldsToCreateTaskForm = (formFields: TaskFormFields): TaskCrea
         steps: formFields.steps,
         cost: formFields.cost
     };
-}
+};
 
-export const formFieldsToUpdateTaskForm = (formFields: TaskFormFields): TaskUpdateForm => {
+export const formFieldsToUpdateTaskForm = (
+    formFields: TaskFormFields
+): TaskUpdateForm => {
     if (!formFields.id) {
         throw new Error('Id is required');
     }
@@ -295,7 +329,7 @@ export const formFieldsToUpdateTaskForm = (formFields: TaskFormFields): TaskUpda
         steps: formFields.steps,
         cost: formFields.cost
     };
-}
+};
 
 export interface TemplateCreateForm {
     name: string;
@@ -323,7 +357,9 @@ export interface TemplateFormFields {
     steps: string[];
 }
 
-export const templateToForm = (template: Template | undefined): TemplateFormFields => {
+export const templateToForm = (
+    template: Template | undefined
+): TemplateFormFields => {
     if (!template) {
         return {
             name: '',
@@ -343,7 +379,9 @@ export const templateToForm = (template: Template | undefined): TemplateFormFiel
     };
 };
 
-export const formFieldsToCreateTemplateForm = (formFields: TemplateFormFields): TemplateCreateForm => {
+export const formFieldsToCreateTemplateForm = (
+    formFields: TemplateFormFields
+): TemplateCreateForm => {
     return {
         name: formFields.name,
         type: formFields.type,
@@ -353,7 +391,9 @@ export const formFieldsToCreateTemplateForm = (formFields: TemplateFormFields): 
     };
 };
 
-export const formFieldsToUpdateTemplateForm = (formFields: TemplateFormFields): TemplateUpdateForm => {
+export const formFieldsToUpdateTemplateForm = (
+    formFields: TemplateFormFields
+): TemplateUpdateForm => {
     if (!formFields.id) {
         throw new Error('Id is required');
     }
@@ -366,7 +406,6 @@ export const formFieldsToUpdateTemplateForm = (formFields: TemplateFormFields): 
         steps: formFields.steps
     };
 };
-
 
 export interface AssignmentCreateForm {
     taskId: string;
@@ -396,7 +435,9 @@ export interface AssignmentFormFields {
     state: AssignmentState;
 }
 
-export const formFieldsToCreateAssignmentForm = (formFields: AssignmentFormFields): AssignmentCreateForm => {
+export const formFieldsToCreateAssignmentForm = (
+    formFields: AssignmentFormFields
+): AssignmentCreateForm => {
     if (!formFields.taskId || !formFields.eventId || !formFields.workerId) {
         throw new Error('TaskId, EventId, and WorkerId are required');
     }
@@ -410,7 +451,9 @@ export const formFieldsToCreateAssignmentForm = (formFields: AssignmentFormField
     };
 };
 
-export const formFieldsToUpdateAssignmentForm = (formFields: AssignmentFormFields): AssignmentUpdateForm => {
+export const formFieldsToUpdateAssignmentForm = (
+    formFields: AssignmentFormFields
+): AssignmentUpdateForm => {
     if (!formFields.id || !formFields.workerId || !formFields.eventId) {
         throw new Error('Id, WorkerId, and EventId are required');
     }
@@ -424,24 +467,15 @@ export const formFieldsToUpdateAssignmentForm = (formFields: AssignmentFormField
     };
 };
 
-export interface AssignmentFormFieldsWithObjects {
-    id?: string;
-    task?: Task;
-    startDate?: string;
-    endDate?: string;
-    worker?: Worker;
-    state?: AssignmentState;
-    apartment?: Apartment;
-    event: EventSchedulerDto
-    alertedEvent: Event
-}
-
-
-export const assignmentToForm = (assignment: AssignmentWithNextEventDto): AssignmentFormFields => {
+export const assignmentToForm = (
+    assignment: AssignmentWithNextEventDto
+): AssignmentFormFields => {
     return {
         id: assignment.id,
         taskId: assignment.task?.id,
-        startDate: dayjs.unix(assignment.startDate).format(conf.dateInputFormat),
+        startDate: dayjs
+            .unix(assignment.startDate)
+            .format(conf.dateInputFormat),
         endDate: dayjs.unix(assignment.endDate).format(conf.dateInputFormat),
         workerId: assignment.worker?.id,
         eventId: assignment.event.id,
@@ -449,11 +483,14 @@ export const assignmentToForm = (assignment: AssignmentWithNextEventDto): Assign
     };
 };
 
-export const eventAndTaskToAssignmentForm = (event: EventForAssignment, task: Task): AssignmentFormFields => {
+export const eventAndTaskToAssignmentForm = (
+    event: EventForAssignment,
+    task: Task
+): AssignmentFormFields => {
     return {
         taskId: task.id,
         state: ASSIGNMENT_STATE.PENDING,
-        eventId: event.id,
+        eventId: event.id
     };
 };
 
@@ -476,22 +513,23 @@ export interface WorkerFormFields {
     language: Language;
 }
 
-
 export const workerToForm = (worker: Worker | undefined): WorkerFormFields => {
     if (!worker) {
         return {
             name: '',
-            language: LANGUAGE.EN,
+            language: LANGUAGE.EN
         };
     }
     return {
         id: worker.id,
         name: worker.name,
-        language: worker.language,
+        language: worker.language
     };
 };
 
-export const formFieldsToCreateWorkerForm = (formFields: WorkerFormFields): WorkerCreateForm => {
+export const formFieldsToCreateWorkerForm = (
+    formFields: WorkerFormFields
+): WorkerCreateForm => {
     return {
         name: formFields.name,
         language: formFields.language,
@@ -499,7 +537,9 @@ export const formFieldsToCreateWorkerForm = (formFields: WorkerFormFields): Work
     };
 };
 
-export const formFieldsToUpdateWorkerForm = (formFields: WorkerFormFields): WorkerUpdateForm => {
+export const formFieldsToUpdateWorkerForm = (
+    formFields: WorkerFormFields
+): WorkerUpdateForm => {
     if (!formFields.id) {
         throw new Error('Id is required');
     }
