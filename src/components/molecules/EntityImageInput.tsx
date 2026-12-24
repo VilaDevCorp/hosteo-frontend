@@ -1,11 +1,13 @@
 import { Button, FileButton, Group, Stack, Text } from '@mantine/core';
 import { IconPhotoPlus, IconTrash } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { EntityImageController } from '../../hooks/useEntityImage';
 import {
     ACCEPTED_IMAGE_ACCEPT_ATTR,
     IMAGE_HINT,
-    validateImageFile
+    optimizeImageFile,
+    validateImageFile,
+    validateImageType
 } from '../../utils/imageUtils';
 import { Img } from '../atoms/Img';
 
@@ -25,19 +27,46 @@ export function EntityImageInput({
     rounded?: boolean;
 }) {
     const [error, setError] = useState<string | undefined>(undefined);
+    const [isOptimizing, setIsOptimizing] = useState(false);
+    const requestIdRef = useRef(0);
 
-    const onFileSelected = (file: File | null) => {
+    const onFileSelected = async (file: File | null) => {
         if (!file) {
             return;
         }
-        const validationError = validateImageFile(file);
-        setError(validationError);
-        if (!validationError) {
-            image.selectFile(file);
+        const typeError = validateImageType(file);
+        if (typeError) {
+            setError(typeError);
+            return;
+        }
+
+        const requestId = ++requestIdRef.current;
+        setError(undefined);
+        setIsOptimizing(true);
+        try {
+            const optimized = await optimizeImageFile(file);
+            if (requestId !== requestIdRef.current) {
+                return;
+            }
+            const validationError = validateImageFile(optimized);
+            setError(validationError);
+            if (!validationError) {
+                image.selectFile(optimized);
+            }
+        } catch {
+            if (requestId === requestIdRef.current) {
+                setError('Could not process image');
+            }
+        } finally {
+            if (requestId === requestIdRef.current) {
+                setIsOptimizing(false);
+            }
         }
     };
 
     const onRemove = () => {
+        requestIdRef.current++;
+        setIsOptimizing(false);
         setError(undefined);
         image.remove();
     };
@@ -61,13 +90,14 @@ export function EntityImageInput({
                     <FileButton
                         onChange={onFileSelected}
                         accept={ACCEPTED_IMAGE_ACCEPT_ATTR}
-                        disabled={disabled}
+                        disabled={disabled || isOptimizing}
                     >
                         {(props) => (
                             <Button
                                 {...props}
                                 size="xs"
                                 variant="outline"
+                                loading={isOptimizing}
                                 leftSection={<IconPhotoPlus size={'1rem'} />}
                             >
                                 {image.previewSrc
@@ -83,7 +113,7 @@ export function EntityImageInput({
                             color="error"
                             leftSection={<IconTrash size={'1rem'} />}
                             onClick={onRemove}
-                            disabled={disabled}
+                            disabled={disabled || isOptimizing}
                         >
                             Remove image
                         </Button>
