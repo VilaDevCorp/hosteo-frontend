@@ -58,11 +58,11 @@ export function SchedulerEventCard({
                     backgroundColor: isStart ? '#c7efcbff' : '#e5b3b3ff',
                     filter: isSelected ? 'brightness(0.8)' : 'none'
                 }}
-                onMouseEnter={() => {
+                onMouseEnter={
                     onClick && !isFrozen
                         ? () => setShowContextMenu(true)
-                        : undefined;
-                }}
+                        : undefined
+                }
                 onMouseLeave={
                     onClick && !isFrozen
                         ? () => setShowContextMenu(false)
