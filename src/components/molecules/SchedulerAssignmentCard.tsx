@@ -10,6 +10,7 @@ import { StateIndicator } from '../atoms/StateIndicator';
 export function SchedulerAssignmentCard({
     item,
     onClick,
+    disabled,
     onEdit,
     onDelete,
     isSelected,
@@ -17,6 +18,7 @@ export function SchedulerAssignmentCard({
 }: {
     item: AssignmentDto;
     onClick?: () => void;
+    disabled?: boolean;
     onEdit?: () => void;
     onDelete?: () => void;
     isSelected?: boolean;
@@ -25,6 +27,9 @@ export function SchedulerAssignmentCard({
     const [showContextMenu, setShowContextMenu] = useState<boolean>(false);
 
     const isFrozen = item.frozen;
+    const isDisabled = disabled ?? isFrozen;
+    const isClickable = Boolean(onClick && !isDisabled);
+    const hasContextMenuActions = Boolean(onEdit || onDelete);
 
     return (
         <div
@@ -40,26 +45,31 @@ export function SchedulerAssignmentCard({
         >
             <Card
                 w={'100%'}
-                className={
-                    onClick && !isFrozen ? styles.selectableCard : undefined
+                className={isClickable ? styles.selectableCard : undefined}
+                onClick={
+                    isClickable
+                        ? (e) => {
+                              e.stopPropagation();
+                              onClick!();
+                          }
+                        : undefined
                 }
-                onClick={onClick && !isFrozen ? () => onClick() : undefined}
                 data-selected={isSelected ? 'true' : 'false'}
                 padding="0"
                 radius="md"
                 shadow="sm"
                 style={{
-                    cursor: onClick && !isFrozen ? 'pointer' : 'default',
+                    cursor: isClickable ? 'pointer' : 'default',
                     opacity: isFrozen ? 0.5 : 1,
                     filter: isSelected ? 'brightness(0.8)' : 'none'
                 }}
             onMouseEnter={
-                onClick && !isFrozen
+                hasContextMenuActions && !isFrozen
                     ? () => setShowContextMenu(true)
                     : undefined
             }
             onMouseLeave={
-                onClick && !isFrozen
+                hasContextMenuActions && !isFrozen
                     ? () => setShowContextMenu(false)
                     : undefined
             }

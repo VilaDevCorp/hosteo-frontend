@@ -16,6 +16,7 @@ export function SchedulerEventCard({
     item,
     isStart,
     onClick,
+    disabled,
     isSelected,
     relationColor,
     onManageTasks,
@@ -25,6 +26,7 @@ export function SchedulerEventCard({
     item: EventSchedulerDto;
     isStart?: boolean;
     onClick?: (id: string) => void;
+    disabled?: boolean;
     isSelected?: boolean;
     relationColor?: string;
     onManageTasks?: () => void;
@@ -34,6 +36,9 @@ export function SchedulerEventCard({
     const [showContextMenu, setShowContextMenu] = useState<boolean>(false);
 
     const isFrozen = item.frozen;
+    const isDisabled = disabled ?? isFrozen;
+    const isClickable = Boolean(onClick && !isDisabled);
+    const hasContextMenuActions = Boolean(onManageTasks || onEdit || onDelete);
 
     return (
         <div
@@ -49,29 +54,32 @@ export function SchedulerEventCard({
         >
             <Card
                 w={'100%'}
-                className={
-                    onClick && !isFrozen ? styles.selectableCard : undefined
-                }
+                className={isClickable ? styles.selectableCard : undefined}
                 data-selected={isSelected ? 'true' : 'false'}
                 onClick={
-                    onClick && !isFrozen ? () => onClick(item.id) : undefined
+                    isClickable
+                        ? (e) => {
+                              e.stopPropagation();
+                              onClick!(item.id);
+                          }
+                        : undefined
                 }
                 padding="0"
                 shadow="sm"
                 radius={'0.5rem'}
                 style={{
                     opacity: isFrozen ? 0.5 : 1,
-                    cursor: onClick && !isFrozen ? 'pointer' : 'default',
+                    cursor: isClickable ? 'pointer' : 'default',
                     backgroundColor: isStart ? '#c7efcbff' : '#e5b3b3ff',
                     filter: isSelected ? 'brightness(0.8)' : 'none'
                 }}
                 onMouseEnter={
-                    onClick && !isFrozen
+                    hasContextMenuActions && !isFrozen
                         ? () => setShowContextMenu(true)
                         : undefined
                 }
                 onMouseLeave={
-                    onClick && !isFrozen
+                    hasContextMenuActions && !isFrozen
                         ? () => setShowContextMenu(false)
                         : undefined
                 }

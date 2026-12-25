@@ -9,6 +9,7 @@ export function SchedulerDay({
     date,
     items,
     onClick,
+    onPickCardTime,
     disabled,
     selectedEventIds,
     onEventClick,
@@ -25,6 +26,7 @@ export function SchedulerDay({
     date: string;
     items: SchedulerItem[];
     onClick?: () => void;
+    onPickCardTime?: (anchorUnix: number, position: 'before' | 'after') => void;
     disabled?: boolean;
     isSelected?: boolean;
     selectedEventIds?: Set<string>;
@@ -93,9 +95,10 @@ export function SchedulerDay({
                         const eventSchedulerDto = item.item;
                         return (
                             <SchedulerEventCard
-                                key={eventSchedulerDto.id}
+                                key={`${eventSchedulerDto.id}-${item.isStart ? 'start' : 'end'}`}
                                 item={eventSchedulerDto}
                                 isStart={item.isStart}
+                                disabled={onPickCardTime ? false : undefined}
                                 isSelected={selectedEventIds?.has(
                                     eventSchedulerDto.id
                                 )}
@@ -103,10 +106,22 @@ export function SchedulerDay({
                                     eventSchedulerDto.id
                                 )}
                                 onClick={
-                                    onEventClick
+                                    onPickCardTime
                                         ? () =>
-                                              onEventClick(eventSchedulerDto.id)
-                                        : undefined
+                                              onPickCardTime(
+                                                  item.isStart
+                                                      ? eventSchedulerDto.startDate
+                                                      : eventSchedulerDto.endDate,
+                                                  item.isStart
+                                                      ? 'before'
+                                                      : 'after'
+                                              )
+                                        : onEventClick
+                                          ? () =>
+                                                onEventClick(
+                                                    eventSchedulerDto.id
+                                                )
+                                          : undefined
                                 }
                                 onManageTasks={
                                     onEventManageTasks
@@ -139,10 +154,18 @@ export function SchedulerDay({
                             <SchedulerAssignmentCard
                                 key={assignment.id}
                                 item={assignment}
+                                disabled={onPickCardTime ? false : undefined}
                                 onClick={
-                                    onAssignmentClick
-                                        ? () => onAssignmentClick(assignment.id)
-                                        : undefined
+                                    onPickCardTime
+                                        ? () =>
+                                              onPickCardTime(
+                                                  assignment.endDate,
+                                                  'after'
+                                              )
+                                        : onAssignmentClick
+                                          ? () =>
+                                                onAssignmentClick(assignment.id)
+                                          : undefined
                                 }
                                 isSelected={selectedAssignmentIds?.has(
                                     assignment.id

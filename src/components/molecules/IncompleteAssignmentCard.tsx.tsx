@@ -15,9 +15,11 @@ export function IncompleteAssignmentCard({
             padding="0"
             radius="md"
             shadow="sm"
+            onClick={(e) => e.stopPropagation()}
             style={{
                 border: `3px solid var(--mantine-color-primary-6)`,
                 flexShrink: 0,
+                cursor: 'default'
             }}
         >
             <Card.Section

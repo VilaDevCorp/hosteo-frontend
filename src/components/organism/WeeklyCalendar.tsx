@@ -160,11 +160,7 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
             relatedEventColors,
             relatedAssignmentColors
         };
-    }, [
-        selectedEventIds,
-        selectedAssignmentIds,
-        schedulerInfo?.assignments
-    ]);
+    }, [selectedEventIds, selectedAssignmentIds, schedulerInfo?.assignments]);
 
     useEffect(() => {
         if (isError) {
@@ -186,44 +182,51 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
         return false;
     };
 
-    const onChangeDate = (value: string) => {
-        setFormFields &&
-            setFormFields((prev) => {
-                const prevStartDate = dayjs(prev.startDate);
-                const prevEndDate = dayjs(prev.endDate);
-                let newStartDate = dayjs(value);
-                let newEndDate = dayjs(value);
+    const taskDuration = assignmentBeingModified?.task?.duration ?? 0;
 
-                if (newStartDate.isValid()) {
-                    if (prevStartDate.isValid()) {
-                        newStartDate = newStartDate
-                            .hour(prevStartDate.hour())
-                            .minute(prevStartDate.minute());
-                    }
-                }
+    const onSelectDay = (value: string) => {
+        if (!setFormFields) return;
+        const newStartDate = dayjs(value)
+            .hour(conf.defaultAssignmentStartTime.hour)
+            .minute(conf.defaultAssignmentStartTime.minute)
+            .second(0);
+        const newEndDate = newStartDate.add(taskDuration, 'minute');
 
-                if (newEndDate.isValid()) {
-                    if (prevEndDate.isValid()) {
-                        newEndDate = newEndDate
-                            .hour(prevEndDate.hour())
-                            .minute(prevEndDate.minute());
-                    }
-                }
+        setFormFields((prev) => ({
+            ...prev,
+            startDate: newStartDate.isValid()
+                ? newStartDate.format(conf.dateInputFormat)
+                : '',
+            endDate: newEndDate.isValid()
+                ? newEndDate.format(conf.dateInputFormat)
+                : ''
+        }));
+    };
 
-                if (newEndDate.isBefore(newStartDate)) {
-                    newEndDate = newEndDate.add(1, 'day');
-                }
+    const onPickCardTime = (
+        anchorUnix: number,
+        position: 'before' | 'after'
+    ) => {
+        if (!setFormFields) return;
+        const anchor = dayjs.unix(anchorUnix);
+        const newStartDate =
+            position === 'before'
+                ? anchor.subtract(taskDuration, 'minute')
+                : anchor;
+        const newEndDate =
+            position === 'before'
+                ? anchor
+                : anchor.add(taskDuration, 'minute');
 
-                return {
-                    ...prev,
-                    startDate: newStartDate.isValid()
-                        ? newStartDate.format(conf.dateInputFormat)
-                        : '',
-                    endDate: newEndDate.isValid()
-                        ? newEndDate.format(conf.dateInputFormat)
-                        : ''
-                };
-            });
+        setFormFields((prev) => ({
+            ...prev,
+            startDate: newStartDate.isValid()
+                ? newStartDate.format(conf.dateInputFormat)
+                : '',
+            endDate: newEndDate.isValid()
+                ? newEndDate.format(conf.dateInputFormat)
+                : ''
+        }));
     };
 
     return (
@@ -261,7 +264,14 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
                         onAssignmentDelete={onDeleteAssignment}
                         relatedEventColors={relatedEventColors}
                         relatedAssignmentColors={relatedAssignmentColors}
-                        onClick={() => onChangeDate(date.toISOString())}
+                        onClick={
+                            setFormFields
+                                ? () => onSelectDay(date.toISOString())
+                                : undefined
+                        }
+                        onPickCardTime={
+                            setFormFields ? onPickCardTime : undefined
+                        }
                     />
                 );
             })}
