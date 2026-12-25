@@ -2,7 +2,8 @@ import { TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { TopControls } from '../molecules/TopControls';
 import { DataTable } from '../organism/DataTable';
-import { EntityModal } from '../molecules/EntityModal';
+import { Modal } from '../molecules/Modal';
+import { Z_INDEX } from '../../utils/zIndex';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useCrud } from '../../hooks/useCrud';
@@ -56,7 +57,12 @@ export function SelectWorkerModal({
         return () => clearTimeout(timer);
     }, [nameSearch]);
     return (
-        <EntityModal title="Select a worker" opened={opened} onClose={onClose}>
+        <Modal
+            title="Select a worker"
+            opened={opened}
+            onClose={onClose}
+            zIndex={Z_INDEX.selectWorkerModal}
+        >
             <div
                 style={{
                     flex: 1,
@@ -98,6 +104,6 @@ export function SelectWorkerModal({
                     cardMinWidth="10rem"
                 />
             </div>
-        </EntityModal>
+        </Modal>
     );
 }

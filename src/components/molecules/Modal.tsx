@@ -1,39 +1,36 @@
-import { Modal } from '@mantine/core';
+import { Modal as MantineModal } from '@mantine/core';
 import React from 'react';
 import { useScreen } from '../../hooks/useScreen';
 import { Z_INDEX } from '../../utils/zIndex';
 
-interface EntityModalProps {
+interface ModalProps {
     opened: boolean;
     onClose: () => void;
     title: React.ReactNode;
     children: React.ReactNode;
-    onExited?: () => void;
     removeHeader?: boolean;
-    size?: 'sm'| 'md' | 'lg';
+    size?: 'sm' | 'md' | 'lg';
+    zIndex?: number;
 }
 
-export function EntityModal({
+export function Modal({
     opened,
     onClose,
     title,
     children,
-    onExited,
-    removeHeader, 
-    size='lg'
-}: EntityModalProps) {
+    removeHeader,
+    size = 'lg',
+    zIndex = Z_INDEX.modal
+}: ModalProps) {
     const { isLaptop } = useScreen();
     return (
-        <Modal
+        <MantineModal
             opened={opened}
             onClose={onClose}
             size={size}
-            zIndex={Z_INDEX.entityModal}
+            zIndex={zIndex}
             title={title}
             withCloseButton={!removeHeader}
-            transitionProps={{
-                onExited: () => onExited?.()
-            }}
             closeOnEscape={false}
             onKeyDown={(e) => {
                 e.stopPropagation();
@@ -44,11 +41,11 @@ export function EntityModal({
             styles={{
                 body: {
                     height: isLaptop ? 'auto' : '100%',
-                    overflow: 'hidden',
+                    overflow: 'hidden'
                 }
             }}
         >
             {children}
-        </Modal>
+        </MantineModal>
     );
 }

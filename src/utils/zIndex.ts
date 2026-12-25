@@ -12,8 +12,9 @@
  * *behind* the modal, which makes them look like they never open.
  */
 export const Z_INDEX = {
-    schedulerModal: 500,
-    entityModal: 501,
+    modal: 500,
+    schedulerModal: 600,
+    selectWorkerModal: 700,
     confirmationModal: 1000,
     popover: 1100
 } as const;

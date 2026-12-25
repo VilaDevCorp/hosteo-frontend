@@ -79,7 +79,7 @@ export function BulkOperationResultModal({
             onClose={onClose}
             title="Operation results"
             size="lg"
-            zIndex={Z_INDEX.entityModal}
+            zIndex={Z_INDEX.modal}
             closeOnEscape={false}
             onKeyDown={(e) => {
                 e.stopPropagation();

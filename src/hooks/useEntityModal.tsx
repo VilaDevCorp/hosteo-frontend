@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { ComponentType, useState } from 'react';
-import { EntityModal } from '../components/molecules/EntityModal';
+import { Modal } from '../components/molecules/Modal';
 import { BaseEntity } from '../types/entities';
 import { useCrud } from './useCrud';
 
@@ -78,7 +78,7 @@ export const useEntityModal = <T extends BaseEntity>({
         onOpen: onOpenModal,
         onClose: onCloseModal,
         modalComponent: (
-            <EntityModal
+            <Modal
                 opened={opened}
                 onClose={onCloseModal}
                 title={
@@ -101,7 +101,7 @@ export const useEntityModal = <T extends BaseEntity>({
                         relatedEntitySecondary={relatedEntitySecondary}
                     />
                 )}
-            </EntityModal>
+            </Modal>
         )
     };
 };
