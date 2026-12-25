@@ -1,4 +1,5 @@
 import {
+    Badge,
     Button,
     Card,
     Text,
@@ -13,11 +14,14 @@ import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { IconCheck } from '@tabler/icons-react';
 import { Img } from '../atoms/Img';
+import { ASSIGNMENT_STATE, TASK_TYPE } from '../../types/enums';
+import { AssignmentStateBadge } from '../atoms/AssignmentStateBadge';
 
 interface TaskWithAssigmentCardProps {
     task: Task;
     assignment?: Assignment;
     onAssign: (task: Task) => void;
+    onComplete?: (id: string) => void;
     onDelete?: (id: string) => void;
 }
 
@@ -25,6 +29,7 @@ export function TaskWithAssigmentCard({
     task,
     assignment,
     onAssign,
+    onComplete,
     onDelete
 }: TaskWithAssigmentCardProps) {
     const { isTablet } = useScreen();
@@ -84,10 +89,17 @@ export function TaskWithAssigmentCard({
                         width: '100%'
                     }}
                 >
-                    <Text size="sm" c="dimmed">
-                        {task.steps.length} steps
-                    </Text>
                     <TaskCategoryBadge category={task.category} />
+                    {task.type !== TASK_TYPE.MANDATORY && (
+                        <Badge
+                            variant="outline"
+                            color="gray"
+                            size="xs"
+                            style={{ flexShrink: 0 }}
+                        >
+                            Optional
+                        </Badge>
+                    )}
                 </div>
             </div>
 
@@ -157,17 +169,27 @@ export function TaskWithAssigmentCard({
                             width: '100%'
                         }}
                     >
-                        <Button
-                            leftSection={<IconCheck />}
-                            variant="subtle"
-                            size="xs"
-                            color="success"
-                        >
-                            Complete
-                        </Button>
+                        {assignment.state === ASSIGNMENT_STATE.FINISHED ? (
+                            <AssignmentStateBadge state={assignment.state} />
+                        ) : (
+                            <Button
+                                leftSection={<IconCheck />}
+                                variant="subtle"
+                                size="xs"
+                                color="success"
+                                onClick={
+                                    onComplete &&
+                                    (() => onComplete(assignment.id))
+                                }
+                            >
+                                Complete
+                            </Button>
+                        )}
                         <CardControls
                             onEdit={onAssign && (() => onAssign(task))}
-                            onDelete={onDelete && (() => onDelete(task.id))}
+                            onDelete={
+                                onDelete && (() => onDelete(assignment.id))
+                            }
                         />
                     </div>
                 </div>

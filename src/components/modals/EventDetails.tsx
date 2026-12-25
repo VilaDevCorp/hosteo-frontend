@@ -1,23 +1,13 @@
 import { Divider, Text, useMantineTheme } from '@mantine/core';
-import {
-    eventToEventForAssignment,
-    EventWithAssignments
-} from '../../types/entities';
+import { EventWithAssignments } from '../../types/entities';
 import { useScreen } from '../../hooks/useScreen';
 import { PlatformIcon } from '../atoms/PlatformIcon';
 import { ApartmentStateBadge } from '../atoms/ApartmentStateBadge';
 import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { IconLogin, IconLogout } from '@tabler/icons-react';
-import { TaskWithAssigmentCard } from '../molecules/TaskWithAssigmentCard';
-import { useReactQuery } from '../../hooks/useReactQuery';
-import { useCrud } from '../../hooks/useCrud';
-import { useConfirmModalWithContext } from '../../hooks/useConfirmModalWithContext';
-import { showNotificationSuccess } from '../../utils/notifUtils';
-import { useAssignmentSchedulerWithContext } from '../../hooks/useAssignmentSchedulerWithContext';
-import { useMutation } from '@tanstack/react-query';
-import { useError } from '../../hooks/useError';
 import { Img } from '../atoms/Img';
+import { TaskManager } from '../organism/TaskManager';
 
 export function EventDetails({
     entity: event
@@ -26,42 +16,6 @@ export function EventDetails({
 }) {
     const { isTablet } = useScreen();
     const theme = useMantineTheme();
-    const { openModal } = useConfirmModalWithContext();
-
-    const { remove: removeAssignment } = useCrud('assignment');
-
-    const { queryClient } = useReactQuery();
-
-    const { handleError } = useError();
-
-    const deleteAssignment = async (id: string) => {
-        await removeAssignment(id);
-    };
-
-    const { mutateAsync: deleteAssignmentMutation } = useMutation({
-        mutationFn: deleteAssignment,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['events'] });
-            queryClient.invalidateQueries({ queryKey: ['event'] });
-            queryClient.invalidateQueries({ queryKey: ['apartments'] });
-            queryClient.invalidateQueries({ queryKey: ['apartment'] });
-            queryClient.invalidateQueries({ queryKey: ['schedulerInfo'] });
-            showNotificationSuccess('Assignment deleted');
-        },
-        onError: handleError
-    });
-
-    const openDeleteModal = (id: string) =>
-        openModal({
-            title: 'Delete assignment',
-            message:
-                'Are you sure you want to delete this assignment? This action cannot be undone',
-            color: 'red',
-            onConfirm: () => deleteAssignmentMutation(id)
-        });
-
-    const { onCreateAssignment, onUpdateAssignment } =
-        useAssignmentSchedulerWithContext();
 
     return event ? (
         <div
@@ -146,49 +100,7 @@ export function EventDetails({
                 </div>
             </div>
             <Divider />
-            <div
-                style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'center',
-                    gap: '1rem',
-                    width: '100%',
-                    overflowY: 'auto',
-                    height: '100%',
-                    paddingRight: '0.4rem'
-                }}
-            >
-                {event.apartment?.tasks &&
-                    event.apartment.tasks
-                        .filter(
-                            (task) =>
-                                !event.assignments.some(
-                                    (assignment) =>
-                                        assignment.task.id === task.id
-                                )
-                        )
-                        .map((task) => (
-                            <TaskWithAssigmentCard
-                                task={task}
-                                onAssign={() => {
-                                    onCreateAssignment(
-                                        eventToEventForAssignment(event),
-                                        task
-                                    );
-                                }}
-                            />
-                        ))}
-                {event.assignments.map((assignment) => (
-                    <TaskWithAssigmentCard
-                        task={assignment.task}
-                        assignment={assignment}
-                        onAssign={() => {
-                            onUpdateAssignment(assignment.id);
-                        }}
-                        onDelete={() => openDeleteModal(assignment.id)}
-                    />
-                ))}
-            </div>
+            <TaskManager event={event} />
         </div>
     ) : (
         <></>

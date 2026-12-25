@@ -15,6 +15,7 @@ import { useAssignmentSchedulerWithContext } from '../../hooks/useAssignmentSche
 import { useError } from '../../hooks/useError';
 import { useApi } from '../../hooks/useApi';
 import { SchedulerTopBar } from '../molecules/SchedulerTopBar';
+import { EventTasksModal } from '../modals/EventTasksModal';
 
 export function Scheduler() {
     const { getJobsInfo } = useApi();
@@ -41,6 +42,9 @@ export function Scheduler() {
         });
 
     const [openedDrawer, setOpenedDrawer] = useState<boolean>(false);
+    const [taskManagerEventId, setTaskManagerEventId] = useState<
+        string | undefined
+    >(undefined);
 
     const { onUpdateAssignment } = useAssignmentSchedulerWithContext();
 
@@ -176,6 +180,7 @@ export function Scheduler() {
                 startOfWeek={startOfWeek}
                 selectedEventIds={selectedEventIds}
                 onSelectEvent={onSelectEvent}
+                onManageEventTasks={setTaskManagerEventId}
                 onEditEvent={onEditEvent}
                 onDeleteEvent={onDeleteEvent}
                 selectedAssignmentIds={selectedAssignmentIds}
@@ -187,6 +192,11 @@ export function Scheduler() {
             <JobsDrawer
                 opened={openedDrawer}
                 onClose={() => setOpenedDrawer(false)}
+            />
+            <EventTasksModal
+                eventId={taskManagerEventId}
+                opened={!!taskManagerEventId}
+                onClose={() => setTaskManagerEventId(undefined)}
             />
             {eventFormModal}
         </>

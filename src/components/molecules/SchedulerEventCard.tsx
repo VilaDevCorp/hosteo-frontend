@@ -4,7 +4,12 @@ import styles from '../styles/DataTable.module.css';
 import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { useState } from 'react';
-import { IconBed, IconEdit, IconTrash } from '@tabler/icons-react';
+import {
+    IconBed,
+    IconChecklist,
+    IconEdit,
+    IconTrash
+} from '@tabler/icons-react';
 import { StateIndicator } from '../atoms/StateIndicator';
 
 export function SchedulerEventCard({
@@ -13,6 +18,7 @@ export function SchedulerEventCard({
     onClick,
     isSelected,
     relationColor,
+    onManageTasks,
     onEdit,
     onDelete
 }: {
@@ -21,6 +27,7 @@ export function SchedulerEventCard({
     onClick?: (id: string) => void;
     isSelected?: boolean;
     relationColor?: string;
+    onManageTasks?: () => void;
     onEdit?: () => void;
     onDelete?: () => void;
 }) {
@@ -139,6 +146,17 @@ export function SchedulerEventCard({
                                         gap: '0.5rem'
                                     }}
                                 >
+                                    {onManageTasks && (
+                                        <ActionIcon
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onManageTasks();
+                                            }}
+                                            variant="subtle"
+                                        >
+                                            <IconChecklist size={16} />
+                                        </ActionIcon>
+                                    )}
                                     <ActionIcon
                                         onClick={(e) => {
                                             e.stopPropagation();

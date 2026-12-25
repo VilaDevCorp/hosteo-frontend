@@ -12,6 +12,7 @@ export function SchedulerDay({
     disabled,
     selectedEventIds,
     onEventClick,
+    onEventManageTasks,
     onEventEdit,
     onEventDelete,
     selectedAssignmentIds,
@@ -28,6 +29,7 @@ export function SchedulerDay({
     isSelected?: boolean;
     selectedEventIds?: Set<string>;
     onEventClick?: (eventId: string) => void;
+    onEventManageTasks?: (eventId: string) => void;
     onEventEdit?: (eventId: string) => void;
     onEventDelete?: (eventId: string) => void;
     selectedAssignmentIds?: Set<string>;
@@ -104,6 +106,14 @@ export function SchedulerDay({
                                     onEventClick
                                         ? () =>
                                               onEventClick(eventSchedulerDto.id)
+                                        : undefined
+                                }
+                                onManageTasks={
+                                    onEventManageTasks
+                                        ? () =>
+                                              onEventManageTasks(
+                                                  eventSchedulerDto.id
+                                              )
                                         : undefined
                                 }
                                 onEdit={

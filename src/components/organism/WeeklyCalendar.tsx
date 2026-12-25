@@ -31,6 +31,7 @@ interface WeeklyCalendarProps {
     apartmentSearchKey: string;
     selectedEventIds?: Set<string>;
     onSelectEvent?: (eventId: string) => void;
+    onManageEventTasks?: (eventId: string) => void;
     onEditEvent?: (eventId: string) => void;
     onDeleteEvent?: (eventId: string) => void;
     selectedAssignmentIds?: Set<string>;
@@ -47,6 +48,7 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
         apartmentSearchKey,
         selectedEventIds,
         onSelectEvent,
+        onManageEventTasks,
         onEditEvent,
         onDeleteEvent,
         selectedAssignmentIds,
@@ -250,6 +252,7 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
                         disabled={getDisabledDates(date.toISOString())}
                         selectedEventIds={selectedEventIds}
                         onEventClick={onSelectEvent}
+                        onEventManageTasks={onManageEventTasks}
                         onEventEdit={onEditEvent}
                         onEventDelete={onDeleteEvent}
                         selectedAssignmentIds={selectedAssignmentIds}
