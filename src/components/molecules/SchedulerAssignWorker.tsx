@@ -1,20 +1,23 @@
 import { Worker } from '../../types/entities';
 import { ActionIcon, Button, Text } from '@mantine/core';
 import { Flag } from '../atoms/Flag';
-import { IconEdit } from '@tabler/icons-react';
+import { IconAlertCircle, IconEdit } from '@tabler/icons-react';
 
 export function SchedulerAssignWorker({
     assignedWorker,
-    setSelectWorkerModalOpened
+    setSelectWorkerModalOpened,
+    error
 }: {
     assignedWorker: Worker | undefined;
     setSelectWorkerModalOpened: (opened: boolean) => void;
+    error?: string;
 }) {
     return (
         <div
             style={{
                 display: 'flex',
-                gap: '1rem',
+                flexDirection: 'column',
+                gap: '0.25rem',
                 width: '100%',
                 maxWidth: '10rem'
             }}
@@ -45,13 +48,34 @@ export function SchedulerAssignWorker({
                     <Flag country={assignedWorker?.language} />
                 </span>
             ) : (
-                <Button
-                    variant={'filled'}
-                    fullWidth
-                    onClick={() => setSelectWorkerModalOpened(true)}
-                >
-                    {'Select worker'}
-                </Button>
+                <>
+                    <Button
+                        variant={'filled'}
+                        color={error ? 'red' : undefined}
+                        fullWidth
+                        onClick={() => setSelectWorkerModalOpened(true)}
+                    >
+                        {'Select worker'}
+                    </Button>
+                    {error && (
+                        <div
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                                color: 'var(--mantine-color-red-6)'
+                            }}
+                        >
+                            <IconAlertCircle
+                                size={14}
+                                style={{ flexShrink: 0 }}
+                            />
+                            <Text size="xs" c="red">
+                                {error}
+                            </Text>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );

@@ -37,17 +37,23 @@ export function JobsDrawer({
         <Drawer
             opened={opened}
             onClose={onClose}
-            title={<JobsIndicator />}
             size="lg"
+            withCloseButton={false}
             position="right"
         >
-            <Tabs defaultValue="unassigned">
+            <Tabs
+                defaultValue="unassigned"
+                styles={{
+                    tabLabel: { textAlign: 'left', flexGrow: 0 },
+                    tab: { justifyContent: 'center' }
+                }}
+            >
                 <Tabs.List grow>
                     <Tabs.Tab
                         value="unassigned"
                         leftSection={
                             <IconClockEdit
-                                size={16}
+                                size={24}
                                 color="var(--mantine-color-orange-6)"
                             />
                         }
@@ -58,7 +64,7 @@ export function JobsDrawer({
                         value="uncompleted"
                         leftSection={
                             <IconChecklist
-                                size={16}
+                                size={24}
                                 color="var(--mantine-color-error-5)"
                             />
                         }
@@ -69,7 +75,7 @@ export function JobsDrawer({
                         value="conflicts"
                         leftSection={
                             <IconAlertTriangle
-                                size={16}
+                                size={24}
                                 color="var(--mantine-color-red-7)"
                             />
                         }

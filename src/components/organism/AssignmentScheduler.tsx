@@ -1,7 +1,13 @@
-import { useMutation } from '@tanstack/react-query';
-import { useLayoutEffect, useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { useAuth } from '../../hooks/useAuth';
 import { useError } from '../../hooks/useError';
+import {
+    clearLastWorkerId,
+    getLastWorkerId,
+    setLastWorkerId
+} from '../../utils/lastWorkerStorage';
 import {
     Assignment,
     AssignmentWithNextEventDto,
@@ -44,13 +50,18 @@ export function AssignmentScheduler({
     event?: EventForAssignment;
     task?: Task;
 }) {
+    const { user } = useAuth();
     const { queryClient } = useReactQuery();
     const { create, update } = useCrud<Assignment>('assignment');
+    const { get: getWorker } = useCrud<Worker>('worker');
     const { handleError } = useError();
     const [selectWorkerModalOpened, setSelectWorkerModalOpened] =
         useState<boolean>(false);
 
-    const [selectedWorker, setSelectedWorker] = useState<Worker | undefined>();
+    const [selectedWorker, setSelectedWorker] = useState<Worker | undefined>(
+        assignment?.worker
+    );
+    const userPickedWorkerRef = useRef<boolean>(false);
 
     const [formFields, setFormFields] = useState<AssignmentFormFields>(
         assignment
@@ -66,9 +77,46 @@ export function AssignmentScheduler({
         apartmentName || ''
     );
 
+    const userKey = user?.id || user?.username;
+    const isCreateMode = !assignment;
+    const storedWorkerId = isCreateMode ? getLastWorkerId(userKey) : null;
+
+    const { data: lastWorker, isError: isLastWorkerError } = useQuery<Worker>({
+        queryKey: ['worker', storedWorkerId],
+        queryFn: () => getWorker(storedWorkerId!),
+        enabled: isCreateMode && !!storedWorkerId,
+        retry: false,
+        refetchOnWindowFocus: false
+    });
+
     useLayoutEffect(() => {
-        setSelectedWorker(assignment?.worker);
+        if (assignment) {
+            setSelectedWorker(assignment.worker);
+        }
     }, [assignment]);
+
+    useEffect(() => {
+        if (!isCreateMode || !storedWorkerId) return;
+
+        if (isLastWorkerError) {
+            clearLastWorkerId(userKey);
+            return;
+        }
+
+        if (lastWorker) {
+            if (!lastWorker.visible) {
+                clearLastWorkerId(userKey);
+                return;
+            }
+            if (!userPickedWorkerRef.current) {
+                setSelectedWorker(lastWorker);
+                setFormFields((prev) => ({
+                    ...prev,
+                    workerId: lastWorker.id
+                }));
+            }
+        }
+    }, [isCreateMode, storedWorkerId, lastWorker, isLastWorkerError, userKey]);
 
     const [startOfWeek, setStartOfWeek] = useState<string>(() =>
         getStartOfWeek(
@@ -96,6 +144,12 @@ export function AssignmentScheduler({
         message: stateMessage
     } = useValidator(formFields.state, [notEmptyValidator]);
 
+    const {
+        dirty: workerDirty,
+        error: workerError,
+        validate: workerValidate
+    } = useValidator(formFields.workerId || '', [notEmptyValidator]);
+
     const invalidateQueries = () => {
         queryClient.invalidateQueries({ queryKey: ['events'] });
         queryClient.invalidateQueries({ queryKey: ['event'] });
@@ -113,6 +167,9 @@ export function AssignmentScheduler({
         useMutation({
             mutationFn: createAssignment,
             onSuccess: () => {
+                if (formFields.workerId) {
+                    setLastWorkerId(userKey, formFields.workerId);
+                }
                 invalidateQueries();
                 showNotificationSuccess('Assignment created');
                 onClose?.();
@@ -128,6 +185,9 @@ export function AssignmentScheduler({
         useMutation({
             mutationFn: updateAssignment,
             onSuccess: () => {
+                if (formFields.workerId) {
+                    setLastWorkerId(userKey, formFields.workerId);
+                }
                 invalidateQueries();
                 showNotificationSuccess('Assignment updated');
                 onClose?.();
@@ -136,7 +196,16 @@ export function AssignmentScheduler({
         });
 
     const onSubmit = () => {
-        if (!startDateValidate() || !endDateValidate() || !stateValidate())
+        const isStartDateValid = startDateValidate();
+        const isEndDateValid = endDateValidate();
+        const isStateValid = stateValidate();
+        const isWorkerValid = workerValidate();
+        if (
+            !isStartDateValid ||
+            !isEndDateValid ||
+            !isStateValid ||
+            !isWorkerValid
+        )
             return;
 
         if (formFields.id) {
@@ -184,6 +253,11 @@ export function AssignmentScheduler({
                             assignedWorker={selectedWorker}
                             setSelectWorkerModalOpened={
                                 setSelectWorkerModalOpened
+                            }
+                            error={
+                                workerError && workerDirty
+                                    ? 'Worker is required'
+                                    : undefined
                             }
                         />
                         <Select
@@ -294,6 +368,7 @@ export function AssignmentScheduler({
                 opened={selectWorkerModalOpened}
                 onClose={() => setSelectWorkerModalOpened(false)}
                 onSelect={(worker) => {
+                    userPickedWorkerRef.current = true;
                     setFormFields((prev) => {
                         return {
                             ...prev,
