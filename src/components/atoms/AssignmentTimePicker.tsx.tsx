@@ -6,11 +6,15 @@ import { CustomTimePicker } from './CustomTimePicker';
 export function AssignmentTimePicker({
     formFields,
     setFormFields,
-    duration
+    duration,
+    startDateError,
+    endDateError
 }: {
     formFields: AssignmentFormFields;
     setFormFields: React.Dispatch<React.SetStateAction<AssignmentFormFields>>;
     duration: number;
+    startDateError?: string;
+    endDateError?: string;
 }) {
     return (
         <div
@@ -24,6 +28,7 @@ export function AssignmentTimePicker({
             <CustomTimePicker
                 isStart={true}
                 date={formFields.startDate || undefined}
+                error={startDateError}
                 updateDate={(value: string) =>
                     setFormFields((oldValue) => {
                         return {
@@ -40,6 +45,7 @@ export function AssignmentTimePicker({
             <CustomTimePicker
                 isStart={false}
                 date={formFields.endDate || undefined}
+                error={endDateError}
                 updateDate={(value: string) =>
                     setFormFields((oldValue) => {
                         const startDate = dayjs(oldValue.startDate);

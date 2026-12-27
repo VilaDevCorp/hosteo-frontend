@@ -127,7 +127,7 @@ export function PaymentForm({
                 <Button
                     type="submit"
                     loading={isPending}
-                    disabled={isPending || !!error}
+                    disabled={isPending}
                 >
                     Submit
                 </Button>

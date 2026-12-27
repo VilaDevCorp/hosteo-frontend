@@ -1,7 +1,7 @@
-import { Button, Modal } from '@mantine/core';
+import { Button, Modal, Text } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { useMutation } from '@tanstack/react-query';
-import { IconFileText } from '@tabler/icons-react';
+import { IconAlertCircle, IconFileText } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useApi } from '../../hooks/useApi';
 import { useError } from '../../hooks/useError';
@@ -29,6 +29,9 @@ export function GenerateInstructionsModal({
         null,
         null
     ]);
+    const [dateRangeError, setDateRangeError] = useState<string | undefined>(
+        undefined
+    );
 
     const generateInstructions = async () => {
         const [startDate, endDate] = dateRange;
@@ -53,6 +56,15 @@ export function GenerateInstructionsModal({
             return;
         }
         onClose();
+    };
+
+    const onSubmit = () => {
+        if (!dateRange[0] || !dateRange[1]) {
+            setDateRangeError('A start and end date must be selected');
+            return;
+        }
+        setDateRangeError(undefined);
+        generateMutation();
     };
 
     return (
@@ -80,10 +92,30 @@ export function GenerateInstructionsModal({
                     <DatePicker
                         type="range"
                         value={dateRange}
-                        onChange={setDateRange}
+                        onChange={(value) => {
+                            setDateRange(value);
+                            if (value[0] && value[1]) {
+                                setDateRangeError(undefined);
+                            }
+                        }}
                         numberOfColumns={isTablet ? 2 : 1}
                     />
                 </div>
+                {dateRangeError && (
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.25rem',
+                            color: 'var(--mantine-color-red-6)'
+                        }}
+                    >
+                        <IconAlertCircle size={14} style={{ flexShrink: 0 }} />
+                        <Text size="xs" c="red">
+                            {dateRangeError}
+                        </Text>
+                    </div>
+                )}
                 <ModalButtons>
                     <Button
                         variant="outline"
@@ -94,9 +126,9 @@ export function GenerateInstructionsModal({
                     </Button>
                     <Button
                         leftSection={<IconFileText size={18} />}
-                        onClick={() => generateMutation()}
+                        onClick={onSubmit}
                         loading={isLoading}
-                        disabled={!dateRange[0] || !dateRange[1]}
+                        disabled={isLoading}
                     >
                         Generate
                     </Button>

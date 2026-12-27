@@ -166,7 +166,9 @@ export function TaskOrTemplateForm({
         });
 
     const onSubmit = () => {
-        if (!(nameValidate() && costValidate())) return;
+        const isNameValid = nameValidate();
+        const isCostValid = IS_TASK ? costValidate() : true;
+        if (!isNameValid || !isCostValid) return;
 
         if (entity) {
             updateEntityMutation();
@@ -185,8 +187,7 @@ export function TaskOrTemplateForm({
         setNewStepValue('');
     };
 
-    const disabledButton =
-        isLoadingCreate || isLoadingUpdate || nameError || costError;
+    const disabledButton = isLoadingCreate || isLoadingUpdate;
 
     return (
         <form
@@ -218,6 +219,7 @@ export function TaskOrTemplateForm({
                         })
                     }
                     searchable
+                    allowDeselect={false}
                 />
 
                 <NumberInput

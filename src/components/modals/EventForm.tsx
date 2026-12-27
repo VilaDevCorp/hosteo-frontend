@@ -109,15 +109,27 @@ export function EventForm({
         activateDirty: setDirtyName
     } = useValidator(formFields.name, [notEmptyValidator]);
 
-    const { error: startDateError, validate: startDateValidate } = useValidator(
-        formFields.startDate,
-        [notEmptyValidator]
-    );
+    const {
+        dirty: startDateDirty,
+        error: startDateError,
+        message: startDateMessage,
+        validate: startDateValidate
+    } = useValidator(formFields.startDate, [notEmptyValidator]);
 
-    const { error: endDateError, validate: endDateValidate } = useValidator(
-        formFields.endDate,
-        [notEmptyValidator]
-    );
+    const {
+        dirty: endDateDirty,
+        activateDirty: setDirtyEndDate,
+        error: endDateError,
+        message: endDateMessage,
+        validate: endDateValidate
+    } = useValidator(formFields.endDate, [notEmptyValidator]);
+
+    const isDateOrderInvalid =
+        Boolean(formFields.startDate) &&
+        Boolean(formFields.endDate) &&
+        dayjs(formFields.startDate, conf.dateInputFormat).isAfter(
+            dayjs(formFields.endDate, conf.dateInputFormat)
+        );
 
     const {
         dirty: sourceDirty,
@@ -179,12 +191,21 @@ export function EventForm({
         });
 
     const onSubmit = () => {
+        const isNameValid = nameValidate();
+        const isStartDateValid = startDateValidate();
+        const isEndDateValid = endDateValidate();
+        const isSourceValid = sourceValidate();
+        const isStateValid = stateValidate();
+        if (isDateOrderInvalid) {
+            setDirtyEndDate();
+        }
         if (
-            !nameValidate() ||
-            !startDateValidate() ||
-            !endDateValidate() ||
-            !sourceValidate() ||
-            !stateValidate()
+            !isNameValid ||
+            !isStartDateValid ||
+            !isEndDateValid ||
+            !isSourceValid ||
+            !isStateValid ||
+            isDateOrderInvalid
         )
             return;
 
@@ -207,14 +228,7 @@ export function EventForm({
         }
     };
 
-    const disabledButton =
-        isLoadingCreate ||
-        isLoadingUpdate ||
-        nameError ||
-        startDateError ||
-        endDateError ||
-        sourceError ||
-        stateError;
+    const disabledButton = isLoadingCreate || isLoadingUpdate;
 
     return (
         <div
@@ -369,26 +383,40 @@ export function EventForm({
                             <CustomTimePicker
                                 isStart={true}
                                 date={formFields.startDate}
-                                updateDate={(value: string) =>
+                                error={
+                                    startDateError && startDateDirty
+                                        ? startDateMessage
+                                        : undefined
+                                }
+                                updateDate={(value: string) => {
                                     setFormFields((oldValue) => {
                                         return {
                                             ...oldValue,
                                             startDate: value
                                         };
-                                    })
-                                }
+                                    });
+                                    setDirtyEndDate();
+                                }}
                             />
                             <CustomTimePicker
                                 isStart={false}
                                 date={formFields.endDate}
-                                updateDate={(value: string) =>
+                                error={
+                                    endDateError && endDateDirty
+                                        ? endDateMessage
+                                        : isDateOrderInvalid && endDateDirty
+                                          ? 'End date cannot be before start date'
+                                          : undefined
+                                }
+                                updateDate={(value: string) => {
                                     setFormFields((oldValue) => {
                                         return {
                                             ...oldValue,
                                             endDate: value
                                         };
-                                    })
-                                }
+                                    });
+                                    setDirtyEndDate();
+                                }}
                             />
                             <RadioGroup
                                 label="Source"

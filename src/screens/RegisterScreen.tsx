@@ -89,15 +89,7 @@ export function RegisterScreen() {
     }, [password, repeatPassword]);
 
     const registerUser = async () => {
-        const usernameValid = usernameValidate();
-        const emailValid = emailValidate();
-        const passwordValid = passwordValidate();
-        const passwordMatch = passwordMatchValidate();
-        if (usernameValid && emailValid && passwordValid && passwordMatch) {
-            await register({ username, email, password });
-        } else {
-            throw new Error('There are errors in the form');
-        }
+        await register({ username, email, password });
     };
 
     const { mutate: onRegister, isPending: isLoading } = useMutation({
@@ -122,15 +114,23 @@ export function RegisterScreen() {
         }
     });
 
-    const disabledButton =
-        isLoading ||
-        emailError ||
-        passwordError ||
-        passwordMatchError !== '' ||
-        usernameError;
+    const onSubmit = () => {
+        const usernameValid = usernameValidate();
+        const emailValid = emailValidate();
+        const passwordValid = passwordValidate();
+        const passwordMatch = passwordMatchValidate();
+
+        if (!usernameValid || !emailValid || !passwordValid || !passwordMatch) {
+            return;
+        }
+
+        onRegister();
+    };
+
+    const disabledButton = isLoading;
 
     return (
-        <PublicFormLayout onSubmit={() => onRegister()} title={'Sign up'}>
+        <PublicFormLayout onSubmit={onSubmit} title={'Sign up'}>
             <TextInput
                 label="Username"
                 variant="filled"

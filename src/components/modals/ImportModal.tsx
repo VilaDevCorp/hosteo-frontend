@@ -5,6 +5,7 @@ import { IconUpload } from '@tabler/icons-react';
 import { IMPORT_SOURCE, ImportSource } from '../../types/enums';
 import { useApi } from '../../hooks/useApi';
 import { useError } from '../../hooks/useError';
+import { notEmptyValidator, useValidator } from '../../hooks/useValidator';
 import { ModalButtons } from '../molecules/ModalButtons';
 
 interface ImportModalProps {
@@ -23,6 +24,22 @@ export function ImportModal({
 
     const [source, setSource] = useState<ImportSource | null>(null);
     const [file, setFile] = useState<File | null>(null);
+
+    const {
+        dirty: sourceDirty,
+        error: sourceError,
+        message: sourceMessage,
+        validate: sourceValidate,
+        activateDirty: setDirtySource
+    } = useValidator(source || '', [notEmptyValidator]);
+
+    const {
+        dirty: fileDirty,
+        error: fileError,
+        message: fileMessage,
+        validate: fileValidate,
+        activateDirty: setDirtyFile
+    } = useValidator(file ? file.name : '', [notEmptyValidator]);
 
     const queryClient = useQueryClient();
 
@@ -58,6 +75,14 @@ export function ImportModal({
         onError: handleError
     });
 
+    const onSubmit = () => {
+        const isSourceValid = sourceValidate();
+        const isFileValid = fileValidate();
+        if (!isSourceValid || !isFileValid) return;
+
+        importMutation(file);
+    };
+
     return (
         <Modal
             opened={opened}
@@ -71,7 +96,11 @@ export function ImportModal({
                 }
             }}
         >
-            <div
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    onSubmit();
+                }}
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -86,7 +115,14 @@ export function ImportModal({
                         { value: IMPORT_SOURCE.AIRBNB, label: 'Airbnb' }
                     ]}
                     value={source}
-                    onChange={(val) => setSource(val as ImportSource | null)}
+                    onChange={(val) => {
+                        setSource(val as ImportSource | null);
+                        setDirtySource();
+                    }}
+                    onBlur={() => setDirtySource()}
+                    error={
+                        sourceError && sourceDirty ? sourceMessage : undefined
+                    }
                     withAsterisk
                     allowDeselect={false}
                 />
@@ -95,7 +131,12 @@ export function ImportModal({
                     placeholder="Select or drop your .csv file"
                     accept=".csv"
                     value={file}
-                    onChange={setFile}
+                    onChange={(val) => {
+                        setFile(val);
+                        setDirtyFile();
+                    }}
+                    onBlur={() => setDirtyFile()}
+                    error={fileError && fileDirty ? fileMessage : undefined}
                     withAsterisk
                     clearable
                 />
@@ -104,15 +145,15 @@ export function ImportModal({
                         Cancel
                     </Button>
                     <Button
+                        type="submit"
                         leftSection={<IconUpload size={18} />}
-                        onClick={() => importMutation(file)}
                         loading={isLoading}
-                        disabled={!source || !file}
+                        disabled={isLoading}
                     >
                         Import
                     </Button>
                 </ModalButtons>
-            </div>
+            </form>
         </Modal>
     );
 }

@@ -78,6 +78,7 @@ export function ProfileModal({ opened, onClose }: ImportModalProps) {
                             updateProfileMutation();
                         }}
                         loading={isUpdating}
+                        disabled={isUpdating}
                     >
                         Save
                     </Button>

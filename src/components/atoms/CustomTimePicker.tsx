@@ -1,5 +1,5 @@
 import { Text, useMantineTheme } from '@mantine/core';
-import { IconLogin, IconLogout } from '@tabler/icons-react';
+import { IconAlertCircle, IconLogin, IconLogout } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { TimePicker } from '@mantine/dates';
 import { conf } from '../../../conf';
@@ -7,11 +7,13 @@ import { conf } from '../../../conf';
 export function CustomTimePicker({
     isStart,
     date,
-    updateDate
+    updateDate,
+    error
 }: {
     isStart: boolean;
     date: string | undefined;
     updateDate: (value: string) => void;
+    error?: string;
 }) {
     const theme = useMantineTheme();
 
@@ -66,8 +68,25 @@ export function CustomTimePicker({
                 <TimePicker
                     value={date ? dayjs(date).format('HH:mm') : ''}
                     onChange={changeTime}
+                    error={Boolean(error)}
                 />
             </div>
+            {error && (
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                        marginTop: '0.25rem',
+                        color: 'var(--mantine-color-red-6)'
+                    }}
+                >
+                    <IconAlertCircle size={14} style={{ flexShrink: 0 }} />
+                    <Text size="xs" c="red">
+                        {error}
+                    </Text>
+                </div>
+            )}
         </div>
     );
 }

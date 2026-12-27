@@ -68,7 +68,7 @@ export function LoginScreen() {
     const disabledButton = isLoading || usernameError || passwordError;
 
     return (
-        <PublicFormLayout onSubmit={() => onLogin()} title={'Sign in'}>
+        <PublicFormLayout onSubmit={onLogin} title={'Sign in'}>
             <TextInput
                 label="Username"
                 variant="filled"

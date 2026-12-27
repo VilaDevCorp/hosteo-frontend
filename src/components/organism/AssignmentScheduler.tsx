@@ -127,14 +127,18 @@ export function AssignmentScheduler({
         )
     );
 
-    const { error: startDateError, validate: startDateValidate } = useValidator(
-        formFields.startDate || '',
-        [notEmptyValidator]
-    );
-    const { error: endDateError, validate: endDateValidate } = useValidator(
-        formFields.endDate || '',
-        [notEmptyValidator]
-    );
+    const {
+        dirty: startDateDirty,
+        error: startDateError,
+        message: startDateMessage,
+        validate: startDateValidate
+    } = useValidator(formFields.startDate || '', [notEmptyValidator]);
+    const {
+        dirty: endDateDirty,
+        error: endDateError,
+        message: endDateMessage,
+        validate: endDateValidate
+    } = useValidator(formFields.endDate || '', [notEmptyValidator]);
 
     const {
         dirty: stateDirty,
@@ -215,12 +219,7 @@ export function AssignmentScheduler({
         }
     };
 
-    const disabledButton =
-        isLoadingCreate ||
-        isLoadingUpdate ||
-        startDateError ||
-        endDateError ||
-        stateError;
+    const disabledButton = isLoadingCreate || isLoadingUpdate;
 
     return (
         <>
@@ -327,6 +326,16 @@ export function AssignmentScheduler({
                         duration={
                             assignment?.task?.duration || task?.duration || 0
                         }
+                        startDateError={
+                            startDateError && startDateDirty
+                                ? startDateMessage
+                                : undefined
+                        }
+                        endDateError={
+                            endDateError && endDateDirty
+                                ? endDateMessage
+                                : undefined
+                        }
                     />
                 </div>
             </div>
@@ -359,6 +368,7 @@ export function AssignmentScheduler({
                     variant="filled"
                     onClick={onSubmit}
                     disabled={disabledButton}
+                    loading={isLoadingCreate || isLoadingUpdate}
                 >
                     {formFields?.id ? 'Update' : 'Create'}
                 </Button>

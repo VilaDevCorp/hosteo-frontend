@@ -180,7 +180,7 @@ export function ApartmentForm({
         }
     };
 
-    const disabledButton = isLoadingCreate || isLoadingUpdate || nameError;
+    const disabledButton = isLoadingCreate || isLoadingUpdate;
 
     return (
         <>

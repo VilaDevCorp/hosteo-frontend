@@ -118,7 +118,7 @@ export function WorkerForm({
         }
     };
 
-    const disabledButton = isLoadingCreate || isLoadingUpdate || nameError;
+    const disabledButton = isLoadingCreate || isLoadingUpdate;
 
     return (
         <form
@@ -160,6 +160,7 @@ export function WorkerForm({
                     })
                 }
                 searchable
+                allowDeselect={false}
             />
             <ModalButtons>
                 <Button variant="outline" onClick={onClose}>
