@@ -129,7 +129,7 @@ export function TaskManager({ event }: { event: EventWithAssignments }) {
                     task={task}
                     onAssign={() => {
                         onCreateAssignment(
-                            eventToEventForAssignment(event),
+                            eventToEventForAssignment(event, event.nextEvent),
                             task
                         );
                     }}

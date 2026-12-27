@@ -1,6 +1,7 @@
 import { createContext, ReactNode } from 'react';
 import {
     JobsInfo,
+    ConflictDto,
     AssignmentOperationError,
     BalanceDto,
     BulkOperationResponse,
@@ -50,6 +51,7 @@ export interface ApiContext {
         endDate: string
     ) => Promise<WorkerAssignmentDto[]>;
     getJobsInfo: () => Promise<JobsInfo>;
+    getConflicts: () => Promise<ConflictDto[]>;
     getBalances: () => Promise<BalanceDto[]>;
     hide: (entity: string, id: string) => Promise<void>;
     unhide: (entity: string, id: string) => Promise<void>;
@@ -249,6 +251,20 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
         return resObject.data;
     };
 
+    const getConflicts = async (): Promise<ConflictDto[]> => {
+        const url = `${apiUrl}conflicts`;
+        const options: RequestInit = {
+            method: 'GET',
+            headers: new Headers({
+                'content-type': 'application/json'
+            })
+        };
+        const res = await fetchWithAuth(url, options);
+        const resObject: ApiResponse<ConflictDto[]> = await res.json();
+        checkResponseException(res, resObject);
+        return resObject.data;
+    };
+
     const getBalances = async (): Promise<BalanceDto[]> => {
         const url = `${apiUrl}transactions/balances`;
         const options: RequestInit = {
@@ -415,6 +431,7 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
         searchSchedulerData,
         getWorkerAssignments,
         getJobsInfo,
+        getConflicts,
         getBalances,
         hide,
         unhide,

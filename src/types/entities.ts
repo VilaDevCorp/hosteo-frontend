@@ -1,13 +1,14 @@
 import {
     ApartmentState,
     AssignmentState,
+    ConflictType,
     EventSource,
     EventState,
     EventType,
     CategoryEnum,
     ImportSource,
     Language,
-    TaskType,
+    TaskType
 } from './enums';
 
 export interface Address {
@@ -28,7 +29,6 @@ export interface LoginResponse {
     sessionId: string;
 }
 
-
 export interface User extends BaseEntity {
     username: string;
     email: string;
@@ -36,8 +36,15 @@ export interface User extends BaseEntity {
     imageUrl?: string | null;
 }
 
-export interface Conflict {
-    message: string;
+export interface ConflictDto {
+    id: string;
+    type: ConflictType;
+    apartment: Apartment;
+    conflictedEvent?: Event;
+    conflictingEvent?: Event;
+    assignmentsToReschedule?: AssignmentDto[];
+    overlappedEvents?: Event[];
+    overlappedAssignments?: AssignmentDto[];
 }
 
 export interface Apartment extends BaseEntity {
@@ -150,7 +157,6 @@ export interface AssignmentDto extends BaseEntity {
     frozen: boolean;
 }
 
-
 export interface WorkerAssignmentDto {
     worker: Worker;
     assignments: AssignmentDto[];
@@ -186,7 +192,7 @@ export const ITEM_TYPE = {
     INCOMPLETE_ASSIGNMENT: 'incompleteAssignment'
 } as const;
 
-export type ItemType = typeof ITEM_TYPE[keyof typeof ITEM_TYPE];
+export type ItemType = (typeof ITEM_TYPE)[keyof typeof ITEM_TYPE];
 
 interface SchedulerEventItem {
     type: typeof ITEM_TYPE.EVENT;
@@ -253,8 +259,10 @@ export interface EventCardItem {
     apartment?: Apartment;
 }
 
-export const eventSchedulerDtoToEventForAssignment = (event?: EventSchedulerDto, nextEvent?: Event)
-    : EventForAssignment | undefined => {
+export const eventSchedulerDtoToEventForAssignment = (
+    event?: EventSchedulerDto,
+    nextEvent?: Event
+): EventForAssignment | undefined => {
     if (!event) {
         return undefined;
     }
@@ -269,7 +277,10 @@ export const eventSchedulerDtoToEventForAssignment = (event?: EventSchedulerDto,
     };
 };
 
-export const eventToEventForAssignment = (event: Event): EventForAssignment => {
+export const eventToEventForAssignment = (
+    event: Event,
+    nextEvent?: Event
+): EventForAssignment => {
     return {
         id: event.id,
         name: event.name,
@@ -277,7 +288,7 @@ export const eventToEventForAssignment = (event: Event): EventForAssignment => {
         endDate: event.endDate,
         apartmentName: event.apartment.name,
         source: event.source,
-        nextEvent: event.nextEvent
+        nextEvent: nextEvent
     };
 };
 
@@ -299,7 +310,7 @@ export interface AssignmentInfoForScheduler {
     worker?: Worker;
     state?: AssignmentState;
     apartment?: Apartment;
-    event?: EventForAssignment
+    event?: EventForAssignment;
 }
 
 export interface AssignmentOperationError {

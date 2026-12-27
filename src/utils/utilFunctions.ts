@@ -52,12 +52,18 @@ export function getFirstAssignableDate({
     event?: EventForAssignment;
     assignmentStartDate?: number;
 }): dayjs.Dayjs {
+    const { firstDate, lastDate } = getAssignmentDateBounds(event);
+
     if (assignmentStartDate) {
-        return dayjs.unix(assignmentStartDate);
+        const existingDate = dayjs.unix(assignmentStartDate);
+        const beforeFirst = firstDate && existingDate.isBefore(firstDate, 'day');
+        const afterLast = lastDate && existingDate.isAfter(lastDate, 'day');
+        if (!beforeFirst && !afterLast) {
+            return existingDate;
+        }
     }
 
     const today = dayjs().startOf('day');
-    const { firstDate, lastDate } = getAssignmentDateBounds(event);
 
     if (!firstDate) return today;
 

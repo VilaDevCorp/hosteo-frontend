@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     AssignmentWithNextEventDto,
     EventForAssignment,
+    eventToEventForAssignment,
     Task
 } from '../types/entities';
 import { useCrud } from './useCrud';
@@ -85,7 +86,14 @@ export const useAssignmentScheduler = (): IUseAssignmentScheduler => {
             ) : (
                 <AssignmentScheduler
                     assignment={assignment}
-                    event={event}
+                    event={
+                        assignment
+                            ? eventToEventForAssignment(
+                                  assignment.event,
+                                  assignment.nextEvent
+                              )
+                            : event
+                    }
                     task={task}
                     onClose={onClose}
                 />

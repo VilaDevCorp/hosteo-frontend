@@ -1,6 +1,10 @@
 import { Text, Tooltip } from '@mantine/core';
-import { IconChecklist, IconClockEdit } from '@tabler/icons-react';
-import { JobsInfo } from '../../types/entities';
+import {
+    IconAlertTriangle,
+    IconChecklist,
+    IconClockEdit
+} from '@tabler/icons-react';
+import { ConflictDto, JobsInfo } from '../../types/entities';
 import { useQuery } from '@tanstack/react-query';
 
 function GroupCounter({
@@ -45,10 +49,16 @@ export function JobsIndicator({ onClick }: { onClick?: () => void }) {
         enabled: false
     });
 
+    const { data: conflicts } = useQuery<ConflictDto[]>({
+        queryKey: ['schedulerInfo', 'conflicts'],
+        enabled: false
+    });
+
     const unassignedCount = jobsInfo?.unassignedJobs?.length ?? 0;
     const uncompletedCount = jobsInfo?.uncompletedJobs?.length ?? 0;
+    const conflictsCount = conflicts?.length ?? 0;
 
-    if (!unassignedCount && !uncompletedCount) {
+    if (!unassignedCount && !uncompletedCount && !conflictsCount) {
         return null;
     }
 
@@ -73,6 +83,16 @@ export function JobsIndicator({ onClick }: { onClick?: () => void }) {
                 }
                 label="To complete"
                 count={uncompletedCount}
+            />
+            <GroupCounter
+                icon={
+                    <IconAlertTriangle
+                        size={26}
+                        color="var(--mantine-color-red-7)"
+                    />
+                }
+                label="Conflicts"
+                count={conflictsCount}
             />
         </>
     );

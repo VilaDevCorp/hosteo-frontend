@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 
-import { Event, JobsInfo } from '../../types/entities';
+import { ConflictDto, Event, JobsInfo } from '../../types/entities';
 import { getStartOfWeek } from '../../utils/utilFunctions';
 import { JobsDrawer } from './JobsDrawer';
 import { EventForm } from '../modals/EventForm';
@@ -18,12 +19,19 @@ import { SchedulerTopBar } from '../molecules/SchedulerTopBar';
 import { EventTasksModal } from '../modals/EventTasksModal';
 
 export function Scheduler() {
-    const { getJobsInfo } = useApi();
+    const { getJobsInfo, getConflicts } = useApi();
 
     useQuery<JobsInfo>({
         queryKey: ['schedulerInfo', 'jobs'],
         queryFn: async () => {
             return await getJobsInfo();
+        }
+    });
+
+    useQuery<ConflictDto[]>({
+        queryKey: ['schedulerInfo', 'conflicts'],
+        queryFn: async () => {
+            return await getConflicts();
         }
     });
 
@@ -192,6 +200,12 @@ export function Scheduler() {
             <JobsDrawer
                 opened={openedDrawer}
                 onClose={() => setOpenedDrawer(false)}
+                onNavigateToDate={(unixDate) => {
+                    setStartOfWeek(
+                        getStartOfWeek(dayjs.unix(unixDate).toISOString())
+                    );
+                    setOpenedDrawer(false);
+                }}
             />
             <EventTasksModal
                 eventId={taskManagerEventId}

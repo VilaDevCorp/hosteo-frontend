@@ -6,7 +6,6 @@ import {
     Assignment,
     AssignmentWithNextEventDto,
     EventForAssignment,
-    eventToEventForAssignment,
     Task,
     Worker
 } from '../../types/entities';
@@ -267,9 +266,7 @@ export function AssignmentScheduler({
                     state: formFields?.state,
                     apartment: assignment?.event.apartment,
                     task: assignment?.task || task,
-                    event: assignment
-                        ? eventToEventForAssignment(assignment.event)
-                        : event
+                    event
                 }}
                 setFormFields={setFormFields}
                 apartmentSearchKey={apartmentSearchKey}
