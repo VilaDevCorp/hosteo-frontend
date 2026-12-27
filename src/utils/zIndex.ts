@@ -14,7 +14,6 @@
 export const Z_INDEX = {
     modal: 500,
     schedulerModal: 600,
-    selectWorkerModal: 700,
     confirmationModal: 1000,
     popover: 1100
 } as const;

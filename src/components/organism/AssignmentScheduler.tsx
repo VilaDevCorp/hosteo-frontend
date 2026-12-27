@@ -21,7 +21,6 @@ import {
 } from '../../utils/utilFunctions';
 import { SchedulerDatePicker } from '../molecules/SchedulerDatePicker';
 import { Button, Select, Switch } from '@mantine/core';
-import { SelectWorkerModal } from '../modals/SelectWorkerModal';
 import { SchedulerAssignWorker } from '../molecules/SchedulerAssignWorker';
 import {
     AssignmentFormFields,
@@ -55,8 +54,6 @@ export function AssignmentScheduler({
     const { create, update } = useCrud<Assignment>('assignment');
     const { get: getWorker } = useCrud<Worker>('worker');
     const { handleError } = useError();
-    const [selectWorkerModalOpened, setSelectWorkerModalOpened] =
-        useState<boolean>(false);
 
     const [selectedWorker, setSelectedWorker] = useState<Worker | undefined>(
         assignment?.worker
@@ -250,9 +247,14 @@ export function AssignmentScheduler({
                     <div style={{ display: 'flex', gap: '2rem' }}>
                         <SchedulerAssignWorker
                             assignedWorker={selectedWorker}
-                            setSelectWorkerModalOpened={
-                                setSelectWorkerModalOpened
-                            }
+                            onSelect={(worker) => {
+                                userPickedWorkerRef.current = true;
+                                setFormFields((prev) => ({
+                                    ...prev,
+                                    workerId: worker.id
+                                }));
+                                setSelectedWorker(worker);
+                            }}
                             error={
                                 workerError && workerDirty
                                     ? 'Worker is required'
@@ -373,22 +375,6 @@ export function AssignmentScheduler({
                     {formFields?.id ? 'Update' : 'Create'}
                 </Button>
             </div>
-
-            <SelectWorkerModal
-                opened={selectWorkerModalOpened}
-                onClose={() => setSelectWorkerModalOpened(false)}
-                onSelect={(worker) => {
-                    userPickedWorkerRef.current = true;
-                    setFormFields((prev) => {
-                        return {
-                            ...prev,
-                            workerId: worker.id
-                        };
-                    });
-                    setSelectedWorker(worker);
-                    setSelectWorkerModalOpened(false);
-                }}
-            />
         </>
     );
 }
