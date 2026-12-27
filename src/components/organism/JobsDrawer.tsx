@@ -5,7 +5,6 @@ import {
     IconClockEdit
 } from '@tabler/icons-react';
 import { ConflictDto, JobsInfo } from '../../types/entities';
-import { JobsIndicator } from '../atoms/JobsIndicator';
 import { JobEvent } from '../molecules/JobEvent';
 import { ConflictAccordionItem } from '../molecules/ConflictAccordionItem';
 import { useQuery } from '@tanstack/react-query';
