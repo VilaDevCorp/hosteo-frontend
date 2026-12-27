@@ -265,6 +265,7 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
 
     return (
         <div
+            className="thinScroll"
             style={{
                 width: '100%',
                 height: '100%',

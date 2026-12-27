@@ -72,7 +72,7 @@ export function JobsDrawer({
                         leftSection={
                             <IconChecklist
                                 size={24}
-                                color="var(--mantine-color-error-5)"
+                                color="var(--mantine-color-remark-5)"
                             />
                         }
                     >

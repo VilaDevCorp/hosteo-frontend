@@ -78,7 +78,7 @@ export function JobsIndicator({ onClick }: { onClick?: () => void }) {
                 icon={
                     <IconChecklist
                         size={26}
-                        color="var(--mantine-color-error-5)"
+                        color="var(--mantine-color-remark-5)"
                     />
                 }
                 label="To complete"

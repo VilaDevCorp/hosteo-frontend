@@ -1,5 +1,4 @@
 import { Accordion, Text, Title } from '@mantine/core';
-import { IconChecklist, IconClockEdit } from '@tabler/icons-react';
 import {
     Event,
     EventSchedulerDto,
@@ -41,6 +40,9 @@ export function JobEvent({
     };
 
     const isUncompleted = mode === 'uncompleted';
+    const taskCount = isUncompleted
+        ? event.uncompletedAssignments.length
+        : event.mandatoryUnassignedTasks.length;
 
     return (
         <Accordion.Item
@@ -123,32 +125,9 @@ export function JobEvent({
                         alignItems: 'center'
                     }}
                 >
-                    <div
-                        style={{
-                            display: 'flex',
-                            gap: '0.5rem',
-                            alignItems: 'center'
-                        }}
-                    >
-                        {isUncompleted ? (
-                            <IconChecklist
-                                size={22}
-                                color="var(--mantine-color-error-5)"
-                                style={{ flexShrink: 0 }}
-                            />
-                        ) : (
-                            <IconClockEdit
-                                size={22}
-                                color="var(--mantine-color-orange-6)"
-                                style={{ flexShrink: 0 }}
-                            />
-                        )}
-                        <Text size="0.875rem" fw={'bold'} c={'dimmed'}>
-                            {isUncompleted
-                                ? 'Tasks to complete'
-                                : 'Tasks to assign'}
-                        </Text>
-                    </div>
+                    <Text size="0.875rem" fw={'bold'} c={'dimmed'}>
+                        {`${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}`}
+                    </Text>
                     <Text size="0.9rem" lineClamp={1}>
                         {event.name}
                     </Text>

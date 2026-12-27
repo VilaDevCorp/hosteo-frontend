@@ -1,5 +1,4 @@
 import { Accordion, Text, Title } from '@mantine/core';
-import { IconAlertTriangle } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { ConflictDto } from '../../types/entities';
@@ -112,30 +111,13 @@ export function ConflictAccordionItem({
                         alignItems: 'center'
                     }}
                 >
-                    <div
-                        style={{
-                            display: 'flex',
-                            gap: '0.5rem',
-                            alignItems: 'center'
-                        }}
-                    >
-                        <IconAlertTriangle
-                            size={20}
-                            color={
-                                isOverlapping
-                                    ? 'var(--mantine-color-error-5)'
-                                    : 'var(--mantine-color-orange-6)'
-                            }
-                            style={{ flexShrink: 0 }}
-                        />
-                        <Text size="0.85rem" fw={'bold'} c={'dimmed'}>
-                            {isOverlapping
-                                ? `Overlapping (${conflict.overlappedEvents?.length ?? 0})`
-                                : conflict.conflictingEvent
-                                  ? `Tasks need to be rescheduled. New event will start at ${targetDateStr}`
-                                  : `Tasks need to be rescheduled. Event now ends at ${targetDateStr}`}
-                        </Text>
-                    </div>
+                    <Text size="0.85rem" fw={'bold'} c={'dimmed'}>
+                        {isOverlapping
+                            ? `Overlapping (${conflict.overlappedEvents?.length ?? 0})`
+                            : conflict.conflictingEvent
+                              ? `Tasks need to be rescheduled. New event will start at ${targetDateStr}`
+                              : `Tasks need to be rescheduled. Event now ends at ${targetDateStr}`}
+                    </Text>
                 </div>
             </Accordion.Control>
 
