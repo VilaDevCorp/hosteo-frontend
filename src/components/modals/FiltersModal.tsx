@@ -21,6 +21,13 @@ export function FiltersModal({
             opened={opened}
             onClose={onClose}
             title={title}
+            closeOnEscape={false}
+            onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Escape') {
+                    onClose();
+                }
+            }}
         >
             <div
                 style={{

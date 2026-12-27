@@ -40,6 +40,13 @@ export function JobsDrawer({
             size="lg"
             withCloseButton={false}
             position="right"
+            closeOnEscape={false}
+            onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Escape') {
+                    onClose();
+                }
+            }}
         >
             <Tabs
                 defaultValue="unassigned"
