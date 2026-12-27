@@ -1,8 +1,9 @@
-import { Badge, Button, Card, Text, Title } from '@mantine/core';
-import { IconArrowRight, IconCalendarEvent } from '@tabler/icons-react';
+import { Button, Card, Text, Title } from '@mantine/core';
+import { IconArrowRight } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { Event } from '../../types/entities';
+import { PlatformIcon } from '../atoms/PlatformIcon';
 
 export function OverlappingEventCard({
     event,
@@ -32,37 +33,21 @@ export function OverlappingEventCard({
                     gap: '0.5rem'
                 }}
             >
-                <div
+                <Title
+                    order={4}
                     style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        minWidth: 0
+                        display: '-webkit-box',
+                        WebkitBoxOrient: 'vertical',
+                        WebkitLineClamp: 1,
+                        overflow: 'hidden',
+                        fontSize: '0.875rem'
                     }}
+                    fw={'bold'}
+                    c="black"
                 >
-                    <IconCalendarEvent
-                        size={16}
-                        color="var(--mantine-color-blue-6)"
-                        style={{ flexShrink: 0 }}
-                    />
-                    <Title
-                        order={4}
-                        style={{
-                            display: '-webkit-box',
-                            WebkitBoxOrient: 'vertical',
-                            WebkitLineClamp: 1,
-                            overflow: 'hidden',
-                            fontSize: '0.875rem'
-                        }}
-                        fw={'bold'}
-                        c="black"
-                    >
-                        {event.name}
-                    </Title>
-                </div>
-                <Badge size="xs" variant="light" color="blue">
-                    {event.source}
-                </Badge>
+                    {event.name}
+                </Title>
+                <PlatformIcon platform={event.source} size={18} />
             </Card.Section>
             <Card.Section
                 p="0.75rem"

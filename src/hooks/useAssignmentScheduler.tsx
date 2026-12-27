@@ -26,7 +26,7 @@ export const useAssignmentScheduler = (): IUseAssignmentScheduler => {
 
     const { get } = useCrud<AssignmentWithNextEventDto>('assignment');
 
-    const { data: assignment, isLoading: isLoadingAssignment } =
+    const { data: assignment, isFetching: isLoadingAssignment } =
         useQuery<AssignmentWithNextEventDto>({
             queryKey: ['assignment', assignmentId],
             queryFn: async () => await get(assignmentId!),
@@ -80,6 +80,12 @@ export const useAssignmentScheduler = (): IUseAssignmentScheduler => {
                 }
             }}
             closeOnEscape={false}
+            onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Escape') {
+                    onClose();
+                }
+            }}
         >
             {isLoadingAssignment ? (
                 <>{'Loading...'}</>

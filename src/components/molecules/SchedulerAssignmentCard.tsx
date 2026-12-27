@@ -1,10 +1,11 @@
 import { AssignmentDto } from '../../types/entities';
-import { ActionIcon, Card, Text, Title } from '@mantine/core';
+import { CONFLICT_TYPE, ConflictType } from '../../types/enums';
+import { ActionIcon, Card, Text, Title, Tooltip } from '@mantine/core';
 import styles from '../styles/DataTable.module.css';
 import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { useState } from 'react';
-import { IconEdit, IconTrash } from '@tabler/icons-react';
+import { IconAlertTriangle, IconEdit, IconTrash } from '@tabler/icons-react';
 import { StateIndicator } from '../atoms/StateIndicator';
 
 export function SchedulerAssignmentCard({
@@ -14,7 +15,8 @@ export function SchedulerAssignmentCard({
     onEdit,
     onDelete,
     isSelected,
-    relationColor
+    relationColor,
+    conflictType
 }: {
     item: AssignmentDto;
     onClick?: () => void;
@@ -23,6 +25,7 @@ export function SchedulerAssignmentCard({
     onDelete?: () => void;
     isSelected?: boolean;
     relationColor?: string;
+    conflictType?: ConflictType;
 }) {
     const [showContextMenu, setShowContextMenu] = useState<boolean>(false);
 
@@ -92,8 +95,10 @@ export function SchedulerAssignmentCard({
                         bottom: 0,
                         padding: '0.5rem',
                         display: 'flex',
-                        flexDirection: 'column',
+                        flexDirection: 'row',
+                        alignItems: 'center',
                         justifyContent: 'space-between',
+                        gap: '0.25rem',
                         backgroundColor: 'rgba(255, 255, 255, 0.8)'
                     }}
                 >
@@ -111,6 +116,25 @@ export function SchedulerAssignmentCard({
                     >
                         {item.task.apartment.name}
                     </Title>
+                    {conflictType && (
+                        <Tooltip
+                            label={
+                                conflictType === CONFLICT_TYPE.OVERLAPPING
+                                    ? 'Overlapping conflict'
+                                    : 'Needs to be rescheduled'
+                            }
+                        >
+                            <IconAlertTriangle
+                                size={16}
+                                color={
+                                    conflictType === CONFLICT_TYPE.OVERLAPPING
+                                        ? 'var(--mantine-color-red-7)'
+                                        : 'var(--mantine-color-orange-6)'
+                                }
+                                style={{ flexShrink: 0 }}
+                            />
+                        </Tooltip>
+                    )}
                 </div>
             </Card.Section>
 

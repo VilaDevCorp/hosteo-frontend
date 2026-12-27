@@ -42,6 +42,7 @@ export function ImportIssuesModal({
         queryClient.invalidateQueries({ queryKey: ['failedImportedEvents'] });
         queryClient.invalidateQueries({ queryKey: ['events'] });
         queryClient.invalidateQueries({ queryKey: ['event'] });
+        queryClient.invalidateQueries({ queryKey: ['assignment'] });
         queryClient.invalidateQueries({ queryKey: ['apartments'] });
         queryClient.invalidateQueries({ queryKey: ['apartment'] });
         queryClient.invalidateQueries({ queryKey: ['schedulerInfo'] });

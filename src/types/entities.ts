@@ -44,7 +44,6 @@ export interface ConflictDto {
     conflictingEvent?: Event;
     assignmentsToReschedule?: AssignmentDto[];
     overlappedEvents?: Event[];
-    overlappedAssignments?: AssignmentDto[];
 }
 
 export interface Apartment extends BaseEntity {

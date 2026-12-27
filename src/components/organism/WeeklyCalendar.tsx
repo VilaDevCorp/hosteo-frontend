@@ -3,8 +3,10 @@ import { SchedulerDay } from '../molecules/SchedulerDay';
 import { conf } from '../../../conf';
 import {
     AssignmentInfoForScheduler,
+    ConflictDto,
     SchedulerInfo
 } from '../../types/entities';
+import { CONFLICT_TYPE, ConflictType } from '../../types/enums';
 import { useQuery } from '@tanstack/react-query';
 import {
     getAssignmentDateBounds,
@@ -91,6 +93,38 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
             };
         }
     });
+
+    const { data: conflicts } = useQuery<ConflictDto[]>({
+        queryKey: ['schedulerInfo', 'conflicts'],
+        enabled: false
+    });
+
+    const { conflictedEventTypes, conflictedAssignmentTypes } = useMemo(() => {
+        const eventTypes = new Map<string, ConflictType>();
+        const assignmentTypes = new Map<string, ConflictType>();
+
+        conflicts?.forEach((conflict) => {
+            if (conflict.type === CONFLICT_TYPE.OVERLAPPING) {
+                conflict.overlappedEvents?.forEach((e) => {
+                    eventTypes.set(e.id, CONFLICT_TYPE.OVERLAPPING);
+                });
+            } else if (
+                conflict.type === CONFLICT_TYPE.NO_SOON_ENOUGH_CLEANING
+            ) {
+                conflict.assignmentsToReschedule?.forEach((a) => {
+                    assignmentTypes.set(
+                        a.id,
+                        CONFLICT_TYPE.NO_SOON_ENOUGH_CLEANING
+                    );
+                });
+            }
+        });
+
+        return {
+            conflictedEventTypes: eventTypes,
+            conflictedAssignmentTypes: assignmentTypes
+        };
+    }, [conflicts]);
 
     const schedulerItemsByDate = useMemo(
         () =>
@@ -264,6 +298,8 @@ export function WeeklyCalendar(props: WeeklyCalendarProps) {
                         onAssignmentDelete={onDeleteAssignment}
                         relatedEventColors={relatedEventColors}
                         relatedAssignmentColors={relatedAssignmentColors}
+                        conflictedEventTypes={conflictedEventTypes}
+                        conflictedAssignmentTypes={conflictedAssignmentTypes}
                         onClick={
                             setFormFields
                                 ? () => onSelectDay(date.toISOString())

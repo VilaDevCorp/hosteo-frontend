@@ -72,6 +72,7 @@ export function SchedulerActions({
         console.log('invalidating queries');
         queryClient.invalidateQueries({ queryKey: ['events'] });
         queryClient.invalidateQueries({ queryKey: ['event'] });
+        queryClient.invalidateQueries({ queryKey: ['assignment'] });
         queryClient.invalidateQueries({ queryKey: ['schedulerInfo'] });
         queryClient.invalidateQueries({ queryKey: ['apartments'] });
         queryClient.invalidateQueries({ queryKey: ['apartment'] });

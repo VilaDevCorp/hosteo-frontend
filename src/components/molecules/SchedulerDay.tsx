@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { Text } from '@mantine/core';
 import { SchedulerEventCard } from './SchedulerEventCard';
 import { SchedulerItem } from '../../types/entities';
+import { ConflictType } from '../../types/enums';
 import { SchedulerAssignmentCard } from './SchedulerAssignmentCard';
 import { IncompleteAssignmentCard } from './IncompleteAssignmentCard.tsx';
 
@@ -21,7 +22,9 @@ export function SchedulerDay({
     onAssignmentEdit,
     onAssignmentDelete,
     relatedEventColors,
-    relatedAssignmentColors
+    relatedAssignmentColors,
+    conflictedEventTypes,
+    conflictedAssignmentTypes
 }: {
     date: string;
     items: SchedulerItem[];
@@ -40,6 +43,8 @@ export function SchedulerDay({
     onAssignmentDelete?: (assignmentId: string) => void;
     relatedEventColors?: Map<string, string>;
     relatedAssignmentColors?: Map<string, string>;
+    conflictedEventTypes?: Map<string, ConflictType>;
+    conflictedAssignmentTypes?: Map<string, ConflictType>;
 }) {
     return (
         <div
@@ -103,6 +108,9 @@ export function SchedulerDay({
                                     eventSchedulerDto.id
                                 )}
                                 relationColor={relatedEventColors?.get(
+                                    eventSchedulerDto.id
+                                )}
+                                conflictType={conflictedEventTypes?.get(
                                     eventSchedulerDto.id
                                 )}
                                 onClick={
@@ -171,6 +179,9 @@ export function SchedulerDay({
                                     assignment.id
                                 )}
                                 relationColor={relatedAssignmentColors?.get(
+                                    assignment.id
+                                )}
+                                conflictType={conflictedAssignmentTypes?.get(
                                     assignment.id
                                 )}
                                 onEdit={

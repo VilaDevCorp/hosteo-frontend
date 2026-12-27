@@ -1,10 +1,12 @@
 import { EventSchedulerDto } from '../../types/entities';
-import { ActionIcon, Card, Text, Title } from '@mantine/core';
+import { CONFLICT_TYPE, ConflictType } from '../../types/enums';
+import { ActionIcon, Card, Text, Title, Tooltip } from '@mantine/core';
 import styles from '../styles/DataTable.module.css';
 import dayjs from 'dayjs';
 import { conf } from '../../../conf';
 import { useState } from 'react';
 import {
+    IconAlertTriangle,
     IconBed,
     IconChecklist,
     IconEdit,
@@ -19,6 +21,7 @@ export function SchedulerEventCard({
     disabled,
     isSelected,
     relationColor,
+    conflictType,
     onManageTasks,
     onEdit,
     onDelete
@@ -29,6 +32,7 @@ export function SchedulerEventCard({
     disabled?: boolean;
     isSelected?: boolean;
     relationColor?: string;
+    conflictType?: ConflictType;
     onManageTasks?: () => void;
     onEdit?: () => void;
     onDelete?: () => void;
@@ -131,6 +135,21 @@ export function SchedulerEventCard({
                                 {item.apartmentName}
                             </Title>
                         </div>
+                        {conflictType && (
+                            <Tooltip
+                                label={
+                                    conflictType === CONFLICT_TYPE.OVERLAPPING
+                                        ? 'Overlapping conflict'
+                                        : 'Cleaning conflict'
+                                }
+                            >
+                                <IconAlertTriangle
+                                    size={16}
+                                    color="var(--mantine-color-red-7)"
+                                    style={{ flexShrink: 0 }}
+                                />
+                            </Tooltip>
+                        )}
                         {showContextMenu && !isFrozen && (
                             <div
                                 style={{

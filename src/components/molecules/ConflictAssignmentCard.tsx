@@ -11,15 +11,17 @@ export function ConflictAssignmentCard({
     onReschedule
 }: {
     assignment: AssignmentDto;
-    conflictedEvent?: Event;
+    conflictedEvent: Event;
     conflictingEvent?: Event;
     onReschedule: (assignmentId: string) => void;
 }) {
     const oldRange = `${dayjs.unix(assignment.startDate).format(conf.dateFormat)} ${dayjs.unix(assignment.startDate).format(conf.timeFormat)} - ${dayjs.unix(assignment.endDate).format(conf.timeFormat)}`;
-    const newRange =
-        conflictedEvent && conflictingEvent
-            ? `${dayjs.unix(conflictedEvent.endDate).format(conf.dateTimeFormat)} - ${dayjs.unix(conflictingEvent.startDate).format(conf.dateTimeFormat)}`
-            : undefined;
+    const windowStart = dayjs
+        .unix(conflictedEvent.endDate)
+        .format(conf.dateTimeFormat);
+    const newRange = conflictingEvent
+        ? `${windowStart} - ${dayjs.unix(conflictingEvent.startDate).format(conf.dateTimeFormat)}`
+        : `From ${windowStart}`;
 
     return (
         <Card
@@ -69,11 +71,9 @@ export function ConflictAssignmentCard({
                     gap: '0.35rem'
                 }}
             >
-                {newRange && (
-                    <Text size="0.8rem" fw={'bold'} c="orange.7">
-                        New window: {newRange}
-                    </Text>
-                )}
+                <Text size="0.8rem" fw={'bold'} c="orange.7">
+                    New window: {newRange}
+                </Text>
                 <div
                     style={{
                         display: 'flex',

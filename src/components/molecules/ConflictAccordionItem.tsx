@@ -7,7 +7,6 @@ import { CONFLICT_TYPE } from '../../types/enums';
 import { useAssignmentSchedulerWithContext } from '../../hooks/useAssignmentSchedulerWithContext';
 import { ConflictAssignmentCard } from './ConflictAssignmentCard';
 import { OverlappingEventCard } from './OverlappingEventCard';
-import { OverlappingAssignmentCard } from './OverlappingAssignmentCard';
 
 export function ConflictAccordionItem({
     conflict,
@@ -23,10 +22,11 @@ export function ConflictAccordionItem({
     const apartmentImageUrl =
         conflict.apartment?.imageUrl ?? '/apartment_placeholder.svg';
 
-    const newEventDateStr = conflict.conflictingEvent
-        ? dayjs
-              .unix(conflict.conflictingEvent.startDate)
-              .format(conf.dateTimeFormat)
+    const targetDate =
+        conflict.conflictingEvent?.startDate ??
+        conflict.conflictedEvent?.endDate;
+    const targetDateStr = targetDate
+        ? dayjs.unix(targetDate).format(conf.dateTimeFormat)
         : '';
 
     return (
@@ -92,9 +92,9 @@ export function ConflictAccordionItem({
                                     alignItems: 'center'
                                 }}
                             >
-                                {!isOverlapping && newEventDateStr && (
+                                {!isOverlapping && targetDateStr && (
                                     <Text fw={'bold'} size="0.8rem">
-                                        {newEventDateStr}
+                                        {targetDateStr}
                                     </Text>
                                 )}
                                 <Accordion.Chevron />
@@ -130,8 +130,10 @@ export function ConflictAccordionItem({
                         />
                         <Text size="0.85rem" fw={'bold'} c={'dimmed'}>
                             {isOverlapping
-                                ? `Overlapping (${(conflict.overlappedEvents?.length ?? 0) + (conflict.overlappedAssignments?.length ?? 0)})`
-                                : `Tasks need to be rescheduled. New event will start at ${newEventDateStr}`}
+                                ? `Overlapping (${conflict.overlappedEvents?.length ?? 0})`
+                                : conflict.conflictingEvent
+                                  ? `Tasks need to be rescheduled. New event will start at ${targetDateStr}`
+                                  : `Tasks need to be rescheduled. Event now ends at ${targetDateStr}`}
                         </Text>
                     </div>
                 </div>
@@ -147,38 +149,26 @@ export function ConflictAccordionItem({
                     }
                 }}
             >
-                {isOverlapping ? (
-                    <>
-                        {(conflict.overlappedEvents ?? []).map((event) => (
-                            <OverlappingEventCard
-                                key={event.id}
-                                event={event}
-                                onNavigateToDate={onNavigateToDate}
-                            />
-                        ))}
-                        {(conflict.overlappedAssignments ?? []).map(
-                            (assignment) => (
-                                <OverlappingAssignmentCard
-                                    key={assignment.id}
-                                    assignment={assignment}
-                                    onNavigateToDate={onNavigateToDate}
-                                />
-                            )
-                        )}
-                    </>
-                ) : (
-                    (conflict.assignmentsToReschedule ?? []).map(
-                        (assignment) => (
-                            <ConflictAssignmentCard
-                                key={assignment.id}
-                                assignment={assignment}
-                                conflictedEvent={conflict.conflictedEvent}
-                                conflictingEvent={conflict.conflictingEvent}
-                                onReschedule={onUpdateAssignment}
-                            />
-                        )
-                    )
-                )}
+                {isOverlapping
+                    ? (conflict.overlappedEvents ?? []).map((event) => (
+                          <OverlappingEventCard
+                              key={event.id}
+                              event={event}
+                              onNavigateToDate={onNavigateToDate}
+                          />
+                      ))
+                    : conflict.conflictedEvent &&
+                      (conflict.assignmentsToReschedule ?? []).map(
+                          (assignment) => (
+                              <ConflictAssignmentCard
+                                  key={assignment.id}
+                                  assignment={assignment}
+                                  conflictedEvent={conflict.conflictedEvent!}
+                                  conflictingEvent={conflict.conflictingEvent}
+                                  onReschedule={onUpdateAssignment}
+                              />
+                          )
+                      )}
             </Accordion.Panel>
         </Accordion.Item>
     );

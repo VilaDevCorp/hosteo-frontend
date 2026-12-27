@@ -141,6 +141,7 @@ export function EventForm({
 
     const invalidateQueries = () => {
         queryClient.invalidateQueries({ queryKey: ['events'] });
+        queryClient.invalidateQueries({ queryKey: ['assignment'] });
         queryClient.invalidateQueries({
             queryKey: ['schedulerInfo']
         });

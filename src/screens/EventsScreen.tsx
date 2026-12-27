@@ -167,6 +167,7 @@ export function EventsScreen() {
             queryClient.invalidateQueries({
                 queryKey: ['event', variables]
             });
+            queryClient.invalidateQueries({ queryKey: ['assignment'] });
             queryClient.invalidateQueries({ queryKey: ['apartments'] });
             queryClient.invalidateQueries({ queryKey: ['apartment'] });
             queryClient.invalidateQueries({
